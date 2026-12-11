@@ -234,18 +234,6 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     const forbiddenDelete = await request(`/api/materials/${firstMaterialId}`, { method: 'DELETE', cookie: otherCookie });
     assert.equal(forbiddenDelete.response.status, 404);
 
-    const ownDelete = await request(`/api/materials/${firstMaterialId}`, { method: 'DELETE', cookie: loggedInCookie });
-    assert.equal(ownDelete.response.status, 200);
-    const removedPdf = await request(firstUpload.data.data.material.file_url);
-    assert.equal(removedPdf.response.status, 404);
-    const adminDelete = await request(`/api/admin/materials/${secondMaterialId}`, { method: 'DELETE', cookie: adminCookie });
-    assert.equal(adminDelete.response.status, 200);
-    const removedImage = await request(secondUpload.data.data.material.image_url);
-    assert.equal(removedImage.response.status, 404);
-
-    const subjectInUseDelete = await request(`/api/subjects/${subjectId}`, { method: 'DELETE', cookie: adminCookie });
-    assert.equal(subjectInUseDelete.response.status, 409);
-
     const noAuthUpload = await request('/api/materials', { method: 'POST' });
     assert.equal(noAuthUpload.response.status, 401);
 
@@ -261,6 +249,18 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
       body: JSON.stringify({ subjectName: `Computer Networks Updated ${suffix}` }),
     });
     assert.equal(duplicateSubject.response.status, 409);
+
+    const subjectInUseDelete = await request(`/api/subjects/${subjectId}`, { method: 'DELETE', cookie: adminCookie });
+    assert.equal(subjectInUseDelete.response.status, 409);
+
+    const ownDelete = await request(`/api/materials/${firstMaterialId}`, { method: 'DELETE', cookie: loggedInCookie });
+    assert.equal(ownDelete.response.status, 200);
+    const removedPdf = await request(firstUpload.data.data.material.file_url);
+    assert.equal(removedPdf.response.status, 404);
+    const adminDelete = await request(`/api/admin/materials/${secondMaterialId}`, { method: 'DELETE', cookie: adminCookie });
+    assert.equal(adminDelete.response.status, 200);
+    const removedImage = await request(secondUpload.data.data.material.image_url);
+    assert.equal(removedImage.response.status, 404);
 
     const subjectDelete = await request(`/api/subjects/${subjectId}`, { method: 'DELETE', cookie: adminCookie });
     assert.equal(subjectDelete.response.status, 200);
