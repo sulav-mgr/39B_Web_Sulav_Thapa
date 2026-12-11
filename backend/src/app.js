@@ -5,6 +5,8 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const pool = require('./config/database');
 const authRoutes = require('./routes/auth.routes');
+const materialRoutes = require('./routes/materials.routes');
+const fileRoutes = require('./routes/files.routes');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 
 function createApp({ db = pool } = {}) {
@@ -24,6 +26,8 @@ function createApp({ db = pool } = {}) {
     } catch (error) { next(error); }
   });
   app.use('/api/auth', authRoutes);
+  app.use('/api/materials', materialRoutes);
+  app.use('/api/files', fileRoutes);
   app.use(notFound);
   app.use(errorHandler);
   return app;
