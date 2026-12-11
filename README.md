@@ -355,3 +355,4 @@ StudySwap_Nepal/
 - Admin user listing/account deletion is described in the overall proposal, but it is not part of the explicit Sprint 1 implementation checklist used for this delivery; no user-management endpoint has been added.
 - The proposal does not define a fixed semester range or a controlled list of material types. Semester is stored as a positive PostgreSQL `SMALLINT`; material type is validated as a non-empty text value.
 - Local file storage is used for Sprint 1. Production object storage and deployment configuration remain undecided.
+- The feature branch names follow the proposal examples (`feature/authentication`, `feature/material-crud` and `feature/admin-dashboard`). The reference repository's individual commit pages and sprint commit diffs could not be retrieved in this environment, so the commit subjects in this repository are descriptive Sprint 1 messages rather than a claimed exact reproduction of an unverified commit-message convention.

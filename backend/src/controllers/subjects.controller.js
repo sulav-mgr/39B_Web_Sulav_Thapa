@@ -4,7 +4,7 @@ const { validateSubjectName, positiveInteger } = require('../utils/validation');
 async function listSubjects(req, res) {
   const result = await req.app.locals.db.query(
     `SELECT s.id, s.subject_name, s.created_at,
-            COUNT(m.id)::INTEGER AS material_count
+            COUNT(m.id) FILTER (WHERE m.status = 'Approved')::INTEGER AS material_count
      FROM subjects s
      LEFT JOIN materials m ON m.subject_id = s.id
      GROUP BY s.id
