@@ -5,7 +5,9 @@ const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const pool = require('./config/database');
 const authRoutes = require('./routes/auth.routes');
+const subjectRoutes = require('./routes/subjects.routes');
 const materialRoutes = require('./routes/materials.routes');
+const adminRoutes = require('./routes/admin.routes');
 const fileRoutes = require('./routes/files.routes');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 
@@ -25,9 +27,13 @@ function createApp({ db = pool } = {}) {
       res.json({ success: true, message: 'StudySwap Nepal API and database are available.' });
     } catch (error) { next(error); }
   });
+
   app.use('/api/auth', authRoutes);
+  app.use('/api/subjects', subjectRoutes);
   app.use('/api/materials', materialRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api/files', fileRoutes);
+
   app.use(notFound);
   app.use(errorHandler);
   return app;
