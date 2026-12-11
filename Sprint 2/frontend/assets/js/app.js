@@ -1,0 +1,113 @@
+const API = 'http://localhost:5000/api';
+const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
+const $ = (selector, root=document) => root.querySelector(selector);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const initials = name => (name || 'S').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
+function toast(message, error=false){const item=document.createElement('div');item.className='toast'+(error?' error':'');item.textContent=message;$('#toast-region').append(item);setTimeout(()=>item.remove(),3600);}
+async function request(path, options={}) {
+  const headers = new Headers(options.headers || {});
+  if(options.body && !(options.body instanceof FormData)) headers.set('Content-Type','application/json');
+  const response = await fetch(API+path,{...options,headers,credentials:'include'});
+  const data = await response.json().catch(()=>({success:false,message:'The server returned an unreadable response.'}));
+  if(!response.ok || data.success===false) throw new Error(data.message || 'Something went wrong.');
+  return data;
+}
+function showAuth(mode='login'){
+  $('#auth-view').hidden=false;$('#app-view').hidden=true;
+  const register=mode==='register';
+  $('#login-tab').classList.toggle('active',!register);$('#register-tab').classList.toggle('active',register);
+  $('#login-tab').setAttribute('aria-selected',String(!register));$('#register-tab').setAttribute('aria-selected',String(register));
+  $('#name-field').hidden=!register;$('#auth-name').required=register;
+  $('#auth-title').textContent=register?'Create your student account':'Sign in to your space';
+  $('#auth-subtitle').textContent=register?'Join the StudySwap learning community.':'Pick up where your learning left off.';
+  $('#auth-submit').innerHTML=register?'Create account <span>→</span>':'Sign in <span>→</span>';
+  $('#auth-password').autocomplete=register?'new-password':'current-password';
+  $('#auth-message').textContent='';
+}
+function showApp(){
+  $('#auth-view').hidden=true;$('#app-view').hidden=false;
+  const name=state.user.name||'Student';const avatar=initials(name);
+  $('#user-name').textContent=name;$('#user-role').textContent=state.user.role+' account';
+  $('#user-avatar').textContent=avatar;$('#top-avatar').textContent=avatar;$('#welcome-name').textContent=name.split(' ')[0];
+  $('#admin-navigation').hidden=state.user.role!=='Admin';
+  renderView('dashboard');
+}
+async function loadSubjects(){const data=await request('/subjects');state.subjects=data.data.subjects||[];return state.subjects;}
+function subjectOptions(selected=''){return '<option value="">All subjects</option>'+state.subjects.map(s=>'<option value="'+s.id+'" '+(String(selected)===String(s.id)?'selected':'')+'>'+esc(s.subject_name)+'</option>').join('');}
+function materialCard(m, actions=''){
+  const status=(m.status||'Approved').toLowerCase();
+  const kind=m.file_url?'PDF':'IMAGE';
+  const desc=m.description?esc(m.description):'No description provided.';
+  return '<article class="material-card"><div class="material-top"><span class="file-kind '+(kind==='IMAGE'?'image':'')+'">'+kind+'</span><span class="status-pill '+status+'">'+esc(m.status||'Approved')+'</span></div><h3>'+esc(m.title)+'</h3><p>'+desc+'</p><div class="material-meta"><span>▦ '+esc(m.subject_name||'Subject')+'</span><span>Semester '+esc(m.semester)+'</span><span>By '+esc(m.uploader_name||'You')+'</span></div><div class="material-actions">'+(m.file_url?'<a class="button button-soft button-small" href="'+API+esc(m.file_url)+'" target="_blank" rel="noopener">Open PDF ↗</a>':'')+(m.image_url?'<a class="button button-soft button-small" href="'+API+esc(m.image_url)+'" target="_blank" rel="noopener">View image ↗</a>':'')+actions+'</div>'+(m.rejection_reason?'<p class="hint">Reason: '+esc(m.rejection_reason)+'</p>':'')+'</article>';
+}
+function empty(message, detail, action=''){return '<div class="empty-state"><strong>'+esc(message)+'</strong><p>'+esc(detail)+'</p>'+action+'</div>';}
+function pageHeader(kicker,title,description,action=''){return '<div class="page-title-row"><div><span class="eyebrow">'+esc(kicker)+'</span><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+action+'</div>';}
+function setActive(view){document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===view));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
+async function renderView(view){
+  if(view==='review'&&state.user.role!=='Admin')view='dashboard';
+  state.view=view;setActive(view);$('#sidebar').classList.remove('open');
+  const root=$('#page-content');
+  try{
+    if(view==='dashboard'){
+      await Promise.all([loadSubjects(),request('/materials?limit=6')]).then(([,data])=>{state.materials=data.data.materials||[];});
+      const mine=state.user.role==='Student'?await request('/materials/mine?limit=1'):null;
+      root.innerHTML='<section class="welcome-banner"><div><span class="eyebrow eyebrow-light">YOUR LEARNING SPACE</span><h1>Welcome back, '+esc(state.user.name.split(' ')[0])+'.</h1><p>Find the resources you need. Share the ones you have made.</p><button class="button button-white" data-view="browse">Explore resources <span>→</span></button></div><div class="banner-art" aria-hidden="true"><div class="art-circle"></div><div class="art-book">✧<br><span>LEARN</span></div><div class="art-spark">✳</div></div></section><section class="stats-grid"><div class="stat-card"><span class="stat-icon">▤</span><div><small>Available resources</small><strong>'+state.materials.length+'</strong></div></div><div class="stat-card"><span class="stat-icon">▦</span><div><small>Subjects</small><strong>'+state.subjects.length+'</strong></div></div><div class="stat-card"><span class="stat-icon">✦</span><div><small>My uploads</small><strong>'+(mine?.data?.pagination?.total??'—')+'</strong></div></div></section><section class="section-block"><div class="section-heading"><div><span class="eyebrow">FRESH FROM THE COMMUNITY</span><h2>Recently shared</h2></div><button class="text-button" data-view="browse">View all resources →</button></div><div class="material-grid">'+(state.materials.map(m=>materialCard(m)).join('')||empty('No resources yet','Be the first to share a study resource.'))+'</div></section><section class="section-block"><div class="section-heading"><div><span class="eyebrow">FIND YOUR SUBJECT</span><h2>Browse by subject</h2></div></div><div class="subject-chips">'+state.subjects.map(s=>'<button class="subject-chip" data-subject="'+s.id+'">'+esc(s.subject_name)+' · '+s.material_count+'</button>').join('')+'</div></section>';
+    } else if(view==='browse'){
+      await loadSubjects();
+      const query=new URLSearchParams(Object.fromEntries(Object.entries(state.filters).filter(([,v])=>v)));
+      query.set('page',state.page);query.set('limit','9');
+      const data=await request('/materials?'+query.toString());state.materials=data.data.materials||[];
+      root.innerHTML=pageHeader('RESOURCE LIBRARY','Explore materials','Search notes and resources shared by students.')+'<form class="toolbar" id="filter-form"><input class="toolbar-input" name="q" placeholder="Search by title or keyword..." value="'+esc(state.filters.q)+'"><select class="toolbar-input" name="subjectId">'+subjectOptions(state.filters.subjectId)+'</select><input class="toolbar-input" name="semester" type="number" min="1" placeholder="Semester" value="'+esc(state.filters.semester)+'"><input class="toolbar-input" name="materialType" placeholder="Material type" value="'+esc(state.filters.materialType)+'"><button class="button button-primary" type="submit">Search</button><button class="button button-soft" type="button" id="clear-filters">Clear</button></form><div class="material-grid">'+(state.materials.map(m=>materialCard(m)).join('')||empty('No matching materials','Try another keyword or remove some filters.'))+'</div><div class="pagination"><button id="prev-page" '+(state.page<=1?'disabled':'')+'>← Previous</button><span class="hint">Page '+data.data.pagination.page+' of '+Math.max(1,data.data.pagination.pages)+'</span><button id="next-page" '+(state.page>=data.data.pagination.pages?'disabled':'')+'>Next →</button></div>';
+    } else if(view==='my-materials'){
+      const data=await request('/materials/mine?limit=50');state.myMaterials=data.data.materials||[];
+      root.innerHTML=pageHeader('YOUR CONTRIBUTIONS','My uploads','Keep track of your shared materials and review status.','<button class="button button-primary" data-view="upload">＋ Share resource</button>')+'<div class="material-grid">'+(state.myMaterials.map(m=>materialCard(m,'<button class="button button-danger button-small" data-delete-material="'+m.id+'">Delete</button>')).join('')||empty('Nothing shared yet','Upload your first set of notes or study material.','<button class="button button-primary" data-view="upload">Share a resource</button>'))+'</div>';
+    } else if(view==='upload'){
+      await loadSubjects();
+      root.innerHTML=pageHeader('CONTRIBUTE','Share a resource','Help another student by sharing useful academic material.')+'<form class="form-card" id="upload-form"><div class="form-grid"><div class="field wide"><label for="material-title">Resource title *</label><input id="material-title" name="title" maxlength="180" required placeholder="e.g. Database Systems — Normalization Notes"></div><div class="field wide"><label for="material-description">Description</label><textarea id="material-description" name="description" maxlength="5000" placeholder="What will other students learn from this resource?"></textarea></div><div class="field"><label for="material-subject">Subject *</label><select id="material-subject" name="subjectId" required><option value="">Choose subject</option>'+state.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.subject_name)+'</option>').join('')+'</select></div><div class="field"><label for="material-semester">Semester *</label><input id="material-semester" name="semester" type="number" min="1" max="32767" required placeholder="e.g. 2"></div><div class="field wide"><label for="material-type">Material type *</label><input id="material-type" name="materialType" maxlength="80" required placeholder="Lecture notes, past paper, assignment..."></div><div class="field wide file-drop"><label for="material-file">PDF document (max 10 MB)</label><input id="material-file" name="file" type="file" accept=".pdf,application/pdf"><p class="hint">You can upload a PDF, an image, or both.</p></div><div class="field wide file-drop"><label for="material-image">Image (JPG, PNG — max 5 MB)</label><input id="material-image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div></div><p class="hint">New resources are submitted as Pending and become public after administrator approval.</p><button class="button button-primary" type="submit">Submit for review →</button></form>';
+    } else if(view==='review'){
+      const data=await request('/admin/materials?limit=50');state.adminMaterials=data.data.materials||[];
+      root.innerHTML=pageHeader('ADMINISTRATION','Review materials','Approve useful uploads or reject resources that need changes.')+'<div class="toolbar"><select class="toolbar-input" id="review-status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select><input class="toolbar-input" id="review-search" placeholder="Search materials..."></div><div class="material-grid" id="review-grid">'+state.adminMaterials.map(m=>materialCard(m,m.status==='Pending'?'<button class="button button-primary button-small" data-review="'+m.id+'" data-status="Approved">Approve</button><button class="button button-danger button-small" data-review="'+m.id+'" data-status="Rejected">Reject</button>':'<button class="button button-danger button-small" data-admin-delete="'+m.id+'">Delete</button>')).join('')+'</div>';
+    } else if(view==='subjects'){
+      await loadSubjects();
+      root.innerHTML=pageHeader('ADMINISTRATION','Manage subjects','Keep the subject list organized for the student community.')+'<form class="inline-form" id="subject-form"><input class="toolbar-input" name="subjectName" required minlength="2" maxlength="120" placeholder="Enter a new subject name"><button class="button button-primary">Add subject</button></form><div class="table-card"><table class="data-table"><thead><tr><th>Subject</th><th>Approved materials</th><th>Action</th></tr></thead><tbody>'+state.subjects.map(s=>'<tr><td><strong>'+esc(s.subject_name)+'</strong></td><td>'+s.material_count+'</td><td><button class="button button-danger button-small" data-delete-subject="'+s.id+'">Delete</button></td></tr>').join('')+'</tbody></table></div>';
+    }
+  }catch(error){root.innerHTML=pageHeader('STUDYSWAP','Could not load this page',error.message)+'<button class="button button-primary" id="retry-view">Try again</button>';$('#retry-view').onclick=()=>renderView(state.view);}
+}
+$('#login-tab').addEventListener('click',()=>showAuth('login'));
+$('#register-tab').addEventListener('click',()=>showAuth('register'));
+$('#auth-form').addEventListener('submit',async event=>{
+  event.preventDefault();const form=new FormData(event.currentTarget);const register=!$('#name-field').hidden;
+  const body=register?{name:form.get('name'),email:form.get('email'),password:form.get('password')}:{email:form.get('email'),password:form.get('password')};
+  const button=$('#auth-submit');button.disabled=true;button.textContent=register?'Creating account...':'Signing in...';$('#auth-message').textContent='';
+  try{const data=await request(register?'/auth/register':'/auth/login',{method:'POST',body:JSON.stringify(body)});state.user=data.data.user;showApp();toast(register?'Your account has been created.':'Welcome back!');}
+  catch(error){$('#auth-message').textContent=error.message;}
+  finally{button.disabled=false;button.innerHTML=register?'Create account <span>→</span>':'Sign in <span>→</span>';}
+});
+$('#logout-button').addEventListener('click',async()=>{try{await request('/auth/logout',{method:'POST'});}catch{}state.user=null;showAuth();toast('You have signed out.');});
+document.addEventListener('click',async event=>{
+  const view=event.target.closest('[data-view]');if(view){event.preventDefault();renderView(view.dataset.view);return;}
+  const subject=event.target.closest('[data-subject]');if(subject){state.filters={q:'',subjectId:subject.dataset.subject,semester:'',materialType:''};state.page=1;renderView('browse');return;}
+  const remove=event.target.closest('[data-delete-material]');if(remove&&confirm('Delete this material permanently?')){try{await request('/materials/'+remove.dataset.deleteMaterial,{method:'DELETE'});toast('Material deleted.');renderView('my-materials');}catch(error){toast(error.message,true);}return;}
+  const review=event.target.closest('[data-review]');if(review){let rejectionReason=null;if(review.dataset.status==='Rejected'){rejectionReason=prompt('Why are you rejecting this material? (Optional)');if(rejectionReason===null)return;}try{await request('/admin/materials/'+review.dataset.review+'/status',{method:'PATCH',body:JSON.stringify({status:review.dataset.status,rejectionReason})});toast('Material '+review.dataset.status.toLowerCase()+'.');renderView('review');}catch(error){toast(error.message,true);}return;}
+  const adminDelete=event.target.closest('[data-admin-delete]');if(adminDelete&&confirm('Permanently delete this material?')){try{await request('/admin/materials/'+adminDelete.dataset.adminDelete,{method:'DELETE'});toast('Material removed.');renderView('review');}catch(error){toast(error.message,true);}return;}
+  const deleteSubject=event.target.closest('[data-delete-subject]');if(deleteSubject&&confirm('Delete this subject? Subjects used by materials cannot be deleted.')){try{await request('/subjects/'+deleteSubject.dataset.deleteSubject,{method:'DELETE'});toast('Subject deleted.');renderView('subjects');}catch(error){toast(error.message,true);}return;}
+});
+document.addEventListener('submit',async event=>{
+  if(event.target.id==='filter-form'){event.preventDefault();const values=Object.fromEntries(new FormData(event.target));state.filters=values;state.page=1;renderView('browse');}
+  if(event.target.id==='upload-form'){event.preventDefault();const form=new FormData(event.target);if(!form.get('file').size&&!form.get('image').size){toast('Please select at least one PDF or image.',true);return;}try{await request('/materials',{method:'POST',body:form});toast('Uploaded! Your resource is pending admin review.');renderView('my-materials');}catch(error){toast(error.message,true);}}
+  if(event.target.id==='subject-form'){event.preventDefault();const subjectName=new FormData(event.target).get('subjectName');try{await request('/subjects',{method:'POST',body:JSON.stringify({subjectName})});toast('Subject added.');renderView('subjects');}catch(error){toast(error.message,true);}}
+});
+document.addEventListener('click',event=>{
+  if(event.target.id==='clear-filters'){state.filters={q:'',subjectId:'',semester:'',materialType:''};state.page=1;renderView('browse');}
+  if(event.target.id==='prev-page'&&state.page>1){state.page--;renderView('browse');}
+  if(event.target.id==='next-page'){state.page++;renderView('browse');}
+  if(event.target.id==='mobile-menu')$('#sidebar').classList.toggle('open');
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='review-status'||event.target.id==='review-search'){
+    const status=$('#review-status').value.toLowerCase();const query=$('#review-search').value.toLowerCase();
+    const filtered=state.adminMaterials.filter(m=>(!status||m.status.toLowerCase()===status)&&(!query||m.title.toLowerCase().includes(query)||m.subject_name.toLowerCase().includes(query)));
+    $('#review-grid').innerHTML=filtered.map(m=>materialCard(m,m.status==='Pending'?'<button class="button button-primary button-small" data-review="'+m.id+'" data-status="Approved">Approve</button><button class="button button-danger button-small" data-review="'+m.id+'" data-status="Rejected">Reject</button>':'<button class="button button-danger button-small" data-admin-delete="'+m.id+'">Delete</button>')).join('')||empty('No matching submissions','Try a different status or search term.');
+  }
+});
+(async()=>{try{const data=await request('/auth/me');state.user=data.data.user;showApp();}catch{showAuth();}})();
