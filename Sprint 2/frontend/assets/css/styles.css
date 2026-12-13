@@ -31,7 +31,8 @@
 
 @media (max-width: 760px) {
   .account-grid {
-    grid-template-columns: 1fr;    gap: 9px;
+    grid-template-columns: 1fr;
+    gap: 9px;
   }
 
   .account-item {
