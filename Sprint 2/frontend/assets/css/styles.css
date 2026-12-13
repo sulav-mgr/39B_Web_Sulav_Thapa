@@ -30,3 +30,5 @@
 }
 
 @media (max-width: 760px) {
+  .account-grid {
+    grid-template-columns: 1fr;
