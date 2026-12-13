@@ -21,3 +21,6 @@
   font-size: 11px;
   margin-bottom: 9px;
 }
+
+.account-item strong {
+  display: block;
