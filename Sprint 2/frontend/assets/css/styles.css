@@ -17,3 +17,5 @@
 
 .account-item small {
   display: block;
+  color: var(--muted);
+  font-size: 11px;
