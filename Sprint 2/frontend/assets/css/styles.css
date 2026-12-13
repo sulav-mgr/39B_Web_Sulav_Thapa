@@ -11,3 +11,5 @@
   background: white;
   border: 1px solid var(--line);
   border-radius: 12px;
+  padding: 18px 20px;
+  min-width: 0;
