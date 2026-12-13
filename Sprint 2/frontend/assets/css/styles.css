@@ -24,3 +24,5 @@
 
 .account-item strong {
   display: block;
+  color: var(--green);
+  font: 700 14px Manrope, sans-serif;
