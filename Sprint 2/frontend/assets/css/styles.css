@@ -33,3 +33,5 @@
   .account-grid {
     grid-template-columns: 1fr;    gap: 9px;
   }
+
+  .account-item {
