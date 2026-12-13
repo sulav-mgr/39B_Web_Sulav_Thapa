@@ -28,3 +28,5 @@
   font: 700 14px Manrope, sans-serif;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 760px) {
