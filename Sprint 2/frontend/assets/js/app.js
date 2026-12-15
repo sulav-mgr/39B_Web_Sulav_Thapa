@@ -1,17 +1,9 @@
-const API = 'http://localhost:5000/api';
+import { API, request } from './services/api.mjs';
 const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const initials = name => (name || 'S').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
 function toast(message, error=false){const item=document.createElement('div');item.className='toast'+(error?' error':'');item.textContent=message;$('#toast-region').append(item);setTimeout(()=>item.remove(),3600);}
-async function request(path, options={}) {
-  const headers = new Headers(options.headers || {});
-  if(options.body && !(options.body instanceof FormData)) headers.set('Content-Type','application/json');
-  const response = await fetch(API+path,{...options,headers,credentials:'include'});
-  const data = await response.json().catch(()=>({success:false,message:'The server returned an unreadable response.'}));
-  if(!response.ok || data.success===false) throw new Error(data.message || 'Something went wrong.');
-  return data;
-}
 function showAuth(mode='login'){
   $('#auth-view').hidden=false;$('#app-view').hidden=true;
   const register=mode==='register';
