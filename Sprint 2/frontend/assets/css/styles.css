@@ -85,3 +85,9 @@
   opacity: .65;
   transform: none;
 }
+
+/* Keep the nested Student navigation aligned with the shared navigation. */
+#student-navigation {
+  display: grid;
+  gap: 5px;
+}

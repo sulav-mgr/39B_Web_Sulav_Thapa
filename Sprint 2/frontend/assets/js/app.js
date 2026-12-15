@@ -67,7 +67,7 @@ function materialCard(m, actions=''){
 }
 function empty(message, detail, action=''){return '<div class="empty-state"><strong>'+esc(message)+'</strong><p>'+esc(detail)+'</p>'+action+'</div>';}
 function pageHeader(kicker,title,description,action=''){return '<div class="page-title-row"><div><span class="eyebrow">'+esc(kicker)+'</span><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+action+'</div>';}
-function setActive(view){document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===view));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource','edit-material':'Edit material',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
+function setActive(view){const activeView=view==='edit-material'?'my-materials':view;document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===activeView));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource','edit-material':'Edit material',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
 async function renderView(view){
   if(!canAccessView(state.user?.role,view)){toast('Your account does not have access to that page.',true);view='dashboard';}
   state.view=view;setActive(view);$('#sidebar').classList.remove('open');
