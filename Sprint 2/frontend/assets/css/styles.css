@@ -39,3 +39,49 @@
     padding: 15px;
   }
 }
+
+/* Material create/edit form details */
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.existing-files {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #fbfcfa;
+}
+
+.existing-files strong {
+  display: block;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+.existing-files p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.existing-files a {
+  color: var(--green-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.existing-files a:hover {
+  text-decoration: underline;
+}
+
+.button:disabled {
+  cursor: wait;
+  opacity: .65;
+  transform: none;
+}
