@@ -14,7 +14,7 @@
     "migrate": "node src/db/migrate.js",
     "seed:admin": "node src/db/seed-admin.js",
     "test": "node --test tests/unit/*.test.js",
-    "test:integration": "node --test tests/integration",
+    "test:integration": "node --test tests/integration/*.test.js",
     "check": "node --check src/server.js && node --check src/app.js"
   },
   "dependencies": {
