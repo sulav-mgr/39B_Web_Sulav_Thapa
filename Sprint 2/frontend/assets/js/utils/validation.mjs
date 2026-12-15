@@ -88,7 +88,7 @@ export function validateMaterialForm(form, { hasExistingFiles = false } = {}) {
   if (values.description.length > 5000) {
     errors.push('Description must be at most 5000 characters.');
   }
-  if (!/^\d+$/.test(values.subjectId) || Number(values.subjectId) < 1) {
+  if (!/^\d+$/.test(values.subjectId) || !Number.isSafeInteger(Number(values.subjectId)) || Number(values.subjectId) < 1) {
     errors.push('Choose a valid subject.');
   }
   if (!/^\d+$/.test(values.semester) || Number(values.semester) < 1 || Number(values.semester) > 32767) {

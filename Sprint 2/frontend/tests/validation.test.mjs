@@ -100,6 +100,13 @@ test('material validation rejects invalid semester and subject values', () => {
   assert.match(result.errors.join(' '), /positive whole number/);
 });
 
+test('material validation rejects subject IDs outside the safe integer range', () => {
+  const result = validateMaterialForm(form({ ...validMaterial, subjectId: '9007199254740993' }));
+
+  assert.equal(result.valid, false);
+  assert.match(result.errors.join(' '), /valid subject/);
+});
+
 test('material validation enforces PDF and image file size limits', () => {
   const result = validateMaterialForm(form({
     ...validMaterial,
