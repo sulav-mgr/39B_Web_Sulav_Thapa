@@ -1,6 +1,7 @@
 import { API, request } from './services/api.mjs';
 import { canAccessView, isAdmin, isStudent } from './utils/access-control.mjs';
-const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
+import { validateMaterialForm } from './utils/validation.mjs';
+const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], editingMaterialId:null, page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const initials = name => (name || 'S').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
@@ -28,6 +29,34 @@ function showApp(){
 }
 async function loadSubjects(){const data=await request('/subjects');state.subjects=data.data.subjects||[];return state.subjects;}
 function subjectOptions(selected=''){return '<option value="">All subjects</option>'+state.subjects.map(s=>'<option value="'+s.id+'" '+(String(selected)===String(s.id)?'selected':'')+'>'+esc(s.subject_name)+'</option>').join('');}
+function formSubjectOptions(selected=''){
+  return '<option value="">Choose subject</option>'+state.subjects.map(subject=>'<option value="'+subject.id+'" '+(String(selected)===String(subject.id)?'selected':'')+'>'+esc(subject.subject_name)+'</option>').join('');
+}
+function materialFormMarkup(material=null){
+  const editing=Boolean(material);
+  const hasExistingFiles=Boolean(material?.file_url||material?.image_url);
+  const existingFiles=[
+    material?.file_url?'<a href="'+new URL(material.file_url,API).href+'" target="_blank" rel="noopener">View current PDF</a>':'',
+    material?.image_url?'<a href="'+new URL(material.image_url,API).href+'" target="_blank" rel="noopener">View current image</a>':''
+  ].filter(Boolean).join(' · ');
+  const heading=editing
+    ?pageHeader('YOUR CONTRIBUTIONS','Edit material','Update the details or replace an uploaded file.')
+    :pageHeader('CONTRIBUTE','Share a resource','Help another student by sharing useful academic material.');
+  return heading+'<form class="form-card" id="material-form" data-mode="'+(editing?'edit':'create')+'" data-has-existing-files="'+hasExistingFiles+'">'+
+    '<div class="form-grid">'+
+      '<div class="field wide"><label for="material-title">Resource title *</label><input id="material-title" name="title" maxlength="180" minlength="1" required value="'+esc(material?.title||'')+'" placeholder="e.g. Database Systems — Normalization Notes"></div>'+
+      '<div class="field wide"><label for="material-description">Description</label><textarea id="material-description" name="description" maxlength="5000" placeholder="What will other students learn from this resource?">'+esc(material?.description||'')+'</textarea></div>'+
+      '<div class="field"><label for="material-subject">Subject *</label><select id="material-subject" name="subjectId" required>'+formSubjectOptions(material?.subject_id||'')+'</select></div>'+
+      '<div class="field"><label for="material-semester">Semester *</label><input id="material-semester" name="semester" type="number" min="1" max="32767" step="1" required value="'+esc(material?.semester??'')+'" placeholder="e.g. 2"></div>'+
+      '<div class="field wide"><label for="material-type">Material type *</label><input id="material-type" name="materialType" maxlength="80" minlength="1" required value="'+esc(material?.material_type||'')+'" placeholder="Lecture notes, past paper, assignment..."></div>'+
+      (editing?'<div class="field wide existing-files"><strong>Current files</strong><p>'+(existingFiles||'No file is currently attached.')+'</p><span class="hint">Leave a file field empty to keep its current file. Selecting a replacement updates that file.</span></div>':'')+
+      '<div class="field wide file-drop"><label for="material-file">PDF document (max 10 MB)'+(editing?' — optional replacement':'')+'</label><input id="material-file" name="file" type="file" accept=".pdf,application/pdf"><p class="hint">You can upload a PDF, an image, or both.</p></div>'+
+      '<div class="field wide file-drop"><label for="material-image">Image (JPG, PNG — max 5 MB)'+(editing?' — optional replacement':'')+'</label><input id="material-image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>'+
+    '</div>'+
+    '<p class="hint">'+(editing?'After you save changes, the material returns to Pending status for administrator review.':'New resources are submitted as Pending and become public after administrator approval.')+'</p>'+
+    '<div class="form-actions"><button class="button button-primary" type="submit">'+(editing?'Save changes':'Submit for review →')+'</button>'+(editing?'<button class="button button-soft" type="button" data-cancel-edit>Cancel</button>':'')+'</div>'+
+  '</form>';
+}
 function materialCard(m, actions=''){
   const status=(m.status||'Approved').toLowerCase();
   const kind=m.file_url?'PDF':'IMAGE';
@@ -54,10 +83,17 @@ async function renderView(view){
       root.innerHTML=pageHeader('RESOURCE LIBRARY','Explore materials','Search notes and resources shared by students.')+'<form class="toolbar" id="filter-form"><input class="toolbar-input" name="q" placeholder="Search by title or keyword..." value="'+esc(state.filters.q)+'"><select class="toolbar-input" name="subjectId">'+subjectOptions(state.filters.subjectId)+'</select><input class="toolbar-input" name="semester" type="number" min="1" placeholder="Semester" value="'+esc(state.filters.semester)+'"><input class="toolbar-input" name="materialType" placeholder="Material type" value="'+esc(state.filters.materialType)+'"><button class="button button-primary" type="submit">Search</button><button class="button button-soft" type="button" id="clear-filters">Clear</button></form><div class="material-grid">'+(state.materials.map(m=>materialCard(m)).join('')||empty('No matching materials','Try another keyword or remove some filters.'))+'</div><div class="pagination"><button id="prev-page" '+(state.page<=1?'disabled':'')+'>← Previous</button><span class="hint">Page '+data.data.pagination.page+' of '+Math.max(1,data.data.pagination.pages)+'</span><button id="next-page" '+(state.page>=data.data.pagination.pages?'disabled':'')+'>Next →</button></div>';
     } else if(view==='my-materials'){
       const data=await request('/materials/mine?limit=50');state.myMaterials=data.data.materials||[];
-      root.innerHTML=pageHeader('YOUR CONTRIBUTIONS','My uploads','Keep track of your shared materials and review status.','<button class="button button-primary" data-view="upload">＋ Share resource</button>')+'<div class="material-grid">'+(state.myMaterials.map(m=>materialCard(m,'<button class="button button-danger button-small" data-delete-material="'+m.id+'">Delete</button>')).join('')||empty('Nothing shared yet','Upload your first set of notes or study material.','<button class="button button-primary" data-view="upload">Share a resource</button>'))+'</div>';
+      root.innerHTML=pageHeader('YOUR CONTRIBUTIONS','My uploads','Keep track of your shared materials and review status.','<button class="button button-primary" data-view="upload">＋ Share resource</button>')+'<div class="material-grid">'+(state.myMaterials.map(m=>materialCard(m,'<button class="button button-soft button-small" data-edit-material="'+m.id+'">Edit</button><button class="button button-danger button-small" data-delete-material="'+m.id+'">Delete</button>')).join('')||empty('Nothing shared yet','Upload your first set of notes or study material.','<button class="button button-primary" data-view="upload">Share a resource</button>'))+'</div>';
     } else if(view==='upload'){
       await loadSubjects();
-      root.innerHTML=pageHeader('CONTRIBUTE','Share a resource','Help another student by sharing useful academic material.')+'<form class="form-card" id="upload-form"><div class="form-grid"><div class="field wide"><label for="material-title">Resource title *</label><input id="material-title" name="title" maxlength="180" required placeholder="e.g. Database Systems — Normalization Notes"></div><div class="field wide"><label for="material-description">Description</label><textarea id="material-description" name="description" maxlength="5000" placeholder="What will other students learn from this resource?"></textarea></div><div class="field"><label for="material-subject">Subject *</label><select id="material-subject" name="subjectId" required><option value="">Choose subject</option>'+state.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.subject_name)+'</option>').join('')+'</select></div><div class="field"><label for="material-semester">Semester *</label><input id="material-semester" name="semester" type="number" min="1" max="32767" required placeholder="e.g. 2"></div><div class="field wide"><label for="material-type">Material type *</label><input id="material-type" name="materialType" maxlength="80" required placeholder="Lecture notes, past paper, assignment..."></div><div class="field wide file-drop"><label for="material-file">PDF document (max 10 MB)</label><input id="material-file" name="file" type="file" accept=".pdf,application/pdf"><p class="hint">You can upload a PDF, an image, or both.</p></div><div class="field wide file-drop"><label for="material-image">Image (JPG, PNG — max 5 MB)</label><input id="material-image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div></div><p class="hint">New resources are submitted as Pending and become public after administrator approval.</p><button class="button button-primary" type="submit">Submit for review →</button></form>';
+      root.innerHTML=materialFormMarkup();
+    } else if(view==='edit-material'){
+      if(!state.editingMaterialId) throw new Error('Choose a material from My uploads before editing it.');
+      const data=await request('/materials/'+encodeURIComponent(state.editingMaterialId));
+      const material=data.data.material;
+      if(String(material.uploader_id)!==String(state.user.id)) throw new Error('You can only edit materials that you uploaded.');
+      await loadSubjects();
+      root.innerHTML=materialFormMarkup(material);
     } else if(view==='review'){
       const data=await request('/admin/materials?limit=50');state.adminMaterials=data.data.materials||[];
       root.innerHTML=pageHeader('ADMINISTRATION','Review materials','Approve useful uploads or reject resources that need changes.')+'<div class="toolbar"><select class="toolbar-input" id="review-status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select><input class="toolbar-input" id="review-search" placeholder="Search materials..."></div><div class="material-grid" id="review-grid">'+state.adminMaterials.map(m=>materialCard(m,m.status==='Pending'?'<button class="button button-primary button-small" data-review="'+m.id+'" data-status="Approved">Approve</button><button class="button button-danger button-small" data-review="'+m.id+'" data-status="Rejected">Reject</button>':'<button class="button button-danger button-small" data-admin-delete="'+m.id+'">Delete</button>')).join('')+'</div>';
@@ -81,6 +117,8 @@ $('#logout-button').addEventListener('click',async()=>{try{await request('/auth/
 document.addEventListener('click',async event=>{
   const view=event.target.closest('[data-view]');if(view){event.preventDefault();renderView(view.dataset.view);return;}
   const subject=event.target.closest('[data-subject]');if(subject){state.filters={q:'',subjectId:subject.dataset.subject,semester:'',materialType:''};state.page=1;renderView('browse');return;}
+  const edit=event.target.closest('[data-edit-material]');if(edit){state.editingMaterialId=edit.dataset.editMaterial;renderView('edit-material');return;}
+  if(event.target.closest('[data-cancel-edit]')){state.editingMaterialId=null;renderView('my-materials');return;}
   const remove=event.target.closest('[data-delete-material]');if(remove&&confirm('Delete this material permanently?')){try{await request('/materials/'+remove.dataset.deleteMaterial,{method:'DELETE'});toast('Material deleted.');renderView('my-materials');}catch(error){toast(error.message,true);}return;}
   const review=event.target.closest('[data-review]');if(review){let rejectionReason=null;if(review.dataset.status==='Rejected'){rejectionReason=prompt('Why are you rejecting this material? (Optional)');if(rejectionReason===null)return;}try{await request('/admin/materials/'+review.dataset.review+'/status',{method:'PATCH',body:JSON.stringify({status:review.dataset.status,rejectionReason})});toast('Material '+review.dataset.status.toLowerCase()+'.');renderView('review');}catch(error){toast(error.message,true);}return;}
   const adminDelete=event.target.closest('[data-admin-delete]');if(adminDelete&&confirm('Permanently delete this material?')){try{await request('/admin/materials/'+adminDelete.dataset.adminDelete,{method:'DELETE'});toast('Material removed.');renderView('review');}catch(error){toast(error.message,true);}return;}
@@ -88,7 +126,29 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('submit',async event=>{
   if(event.target.id==='filter-form'){event.preventDefault();const values=Object.fromEntries(new FormData(event.target));state.filters=values;state.page=1;renderView('browse');}
-  if(event.target.id==='upload-form'){event.preventDefault();const form=new FormData(event.target);if(!form.get('file').size&&!form.get('image').size){toast('Please select at least one PDF or image.',true);return;}try{await request('/materials',{method:'POST',body:form});toast('Uploaded! Your resource is pending admin review.');renderView('my-materials');}catch(error){toast(error.message,true);}}
+  if(event.target.id==='material-form'){
+    event.preventDefault();
+    const formElement=event.target;
+    const editing=formElement.dataset.mode==='edit';
+    const form=new FormData(formElement);
+    const validation=validateMaterialForm(form,{hasExistingFiles:formElement.dataset.hasExistingFiles==='true'});
+    if(!validation.valid){toast(validation.errors.join(' '),true);return;}
+    Object.entries(validation.values).forEach(([name,value])=>form.set(name,value));
+    const button=formElement.querySelector('button[type="submit"]');
+    button.disabled=true;
+    button.textContent=editing?'Saving changes...':'Uploading...';
+    try{
+      const path=editing?'/materials/'+encodeURIComponent(state.editingMaterialId):'/materials';
+      await request(path,{method:editing?'PUT':'POST',body:form});
+      toast(editing?'Material updated and sent for review.':'Uploaded! Your resource is pending admin review.');
+      state.editingMaterialId=null;
+      renderView('my-materials');
+    }catch(error){
+      toast(error.message,true);
+      button.disabled=false;
+      button.textContent=editing?'Save changes':'Submit for review →';
+    }
+  }
   if(event.target.id==='subject-form'){event.preventDefault();const subjectName=new FormData(event.target).get('subjectName');try{await request('/subjects',{method:'POST',body:JSON.stringify({subjectName})});toast('Subject added.');renderView('subjects');}catch(error){toast(error.message,true);}}
 });
 document.addEventListener('click',event=>{
