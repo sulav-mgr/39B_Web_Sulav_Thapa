@@ -1,4 +1,5 @@
 import { API, request } from './services/api.mjs';
+import { canAccessView, isAdmin, isStudent } from './utils/access-control.mjs';
 const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -21,7 +22,8 @@ function showApp(){
   const name=state.user.name||'Student';const avatar=initials(name);
   $('#user-name').textContent=name;$('#user-role').textContent=state.user.role+' account';
   $('#user-avatar').textContent=avatar;$('#top-avatar').textContent=avatar;$('#welcome-name').textContent=name.split(' ')[0];
-  $('#admin-navigation').hidden=state.user.role!=='Admin';
+  $('#admin-navigation').hidden=!isAdmin(state.user.role);
+  $('#student-navigation').hidden=!isStudent(state.user.role);
   renderView('dashboard');
 }
 async function loadSubjects(){const data=await request('/subjects');state.subjects=data.data.subjects||[];return state.subjects;}
@@ -34,9 +36,9 @@ function materialCard(m, actions=''){
 }
 function empty(message, detail, action=''){return '<div class="empty-state"><strong>'+esc(message)+'</strong><p>'+esc(detail)+'</p>'+action+'</div>';}
 function pageHeader(kicker,title,description,action=''){return '<div class="page-title-row"><div><span class="eyebrow">'+esc(kicker)+'</span><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+action+'</div>';}
-function setActive(view){document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===view));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
+function setActive(view){document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===view));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource','edit-material':'Edit material',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
 async function renderView(view){
-  if(view==='review'&&state.user.role!=='Admin')view='dashboard';
+  if(!canAccessView(state.user?.role,view)){toast('Your account does not have access to that page.',true);view='dashboard';}
   state.view=view;setActive(view);$('#sidebar').classList.remove('open');
   const root=$('#page-content');
   try{
