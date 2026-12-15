@@ -118,6 +118,11 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.equal(adminLogin.data.data.user.role, 'Admin');
     const adminCookie = cookieFrom(adminLogin.response);
 
+    const adminOwnUploads = await request('/api/materials/mine', { cookie: adminCookie });
+    assert.equal(adminOwnUploads.response.status, 403);
+    const adminMaterialCreate = await request('/api/materials', { method: 'POST', cookie: adminCookie, body: new FormData() });
+    assert.equal(adminMaterialCreate.response.status, 403);
+
     const subjectCreate = await request('/api/subjects', {
       method: 'POST', cookie: adminCookie,
       headers: { 'Content-Type': 'application/json' },
@@ -231,6 +236,10 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     });
     assert.equal(secondStudent.response.status, 201);
     const otherCookie = cookieFrom(secondStudent.response);
+    const attemptedUpdateForm = new FormData();
+    attemptedUpdateForm.append('title', 'Someone else material');
+    const forbiddenUpdate = await request(`/api/materials/${firstMaterialId}`, { method: 'PUT', cookie: otherCookie, body: attemptedUpdateForm });
+    assert.equal(forbiddenUpdate.response.status, 404);
     const forbiddenDelete = await request(`/api/materials/${firstMaterialId}`, { method: 'DELETE', cookie: otherCookie });
     assert.equal(forbiddenDelete.response.status, 404);
 
