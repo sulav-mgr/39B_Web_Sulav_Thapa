@@ -119,6 +119,14 @@ npm run test:integration
 
 The integration suite is intentionally skipped when `TEST_DATABASE_URL` is not configured because it creates and deletes temporary test users, subjects and materials. It must use a dedicated test database, not a production or personal database.
 
+### Verification recorded for this Sprint 4 branch
+
+- Frontend tests: **16 passed**.
+- Backend unit tests: **14 passed**.
+- Backend JavaScript syntax check: **passed**.
+- HTML parsing and frontend module-path checks: **passed**.
+- Backend integration suite: discovered successfully, then **skipped** because a dedicated `TEST_DATABASE_URL` was not available in this environment.
+
 ## 6. Run the Website
 
 Start the backend from `Sprint 1/backend` using `npm run dev`. Start the static frontend server from `Sprint 2/frontend` using `python -m http.server 5500`, then open `http://localhost:5500`.
