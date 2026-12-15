@@ -1,6 +1,6 @@
 import { API, request } from './services/api.mjs';
 import { canAccessView, isAdmin, isStudent } from './utils/access-control.mjs';
-import { validateMaterialForm } from './utils/validation.mjs';
+import { validateAuthForm, validateMaterialForm } from './utils/validation.mjs';
 const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], editingMaterialId:null, page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -11,7 +11,9 @@ function showAuth(mode='login'){
   const register=mode==='register';
   $('#login-tab').classList.toggle('active',!register);$('#register-tab').classList.toggle('active',register);
   $('#login-tab').setAttribute('aria-selected',String(!register));$('#register-tab').setAttribute('aria-selected',String(register));
-  $('#name-field').hidden=!register;$('#auth-name').required=register;
+  $('#name-field').hidden=!register;$('#auth-name').required=register;$('#auth-name').minLength=register?2:0;
+  $('#auth-password').minLength=register?8:0;
+  ['auth-name','auth-email','auth-password'].forEach(id=>{const input=$('#'+id);input.setCustomValidity('');input.removeAttribute('aria-invalid');});
   $('#auth-title').textContent=register?'Create your student account':'Sign in to your space';
   $('#auth-subtitle').textContent=register?'Join the StudySwap learning community.':'Pick up where your learning left off.';
   $('#auth-submit').innerHTML=register?'Create account <span>→</span>':'Sign in <span>→</span>';
@@ -106,12 +108,51 @@ async function renderView(view){
 $('#login-tab').addEventListener('click',()=>showAuth('login'));
 $('#register-tab').addEventListener('click',()=>showAuth('register'));
 $('#auth-form').addEventListener('submit',async event=>{
-  event.preventDefault();const form=new FormData(event.currentTarget);const register=!$('#name-field').hidden;
-  const body=register?{name:form.get('name'),email:form.get('email'),password:form.get('password')}:{email:form.get('email'),password:form.get('password')};
-  const button=$('#auth-submit');button.disabled=true;button.textContent=register?'Creating account...':'Signing in...';$('#auth-message').textContent='';
-  try{const data=await request(register?'/auth/register':'/auth/login',{method:'POST',body:JSON.stringify(body)});state.user=data.data.user;showApp();toast(register?'Your account has been created.':'Welcome back!');}
-  catch(error){$('#auth-message').textContent=error.message;}
-  finally{button.disabled=false;button.innerHTML=register?'Create account <span>→</span>':'Sign in <span>→</span>';}
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const register=!$('#name-field').hidden;
+  const validation=validateAuthForm({
+    mode:register?'register':'login',
+    name:form.get('name'),
+    email:form.get('email'),
+    password:form.get('password'),
+  });
+  $('#auth-message').textContent='';
+  if(!validation.valid){
+    $('#auth-message').textContent=validation.errors.join(' ');
+    const fieldId=validation.field==='name'?'auth-name':validation.field==='email'?'auth-email':'auth-password';
+    const field=$('#'+fieldId);
+    field.setAttribute('aria-invalid','true');
+    field.setCustomValidity(validation.errors[0]);
+    field.reportValidity();
+    return;
+  }
+
+  const body=register
+    ?{name:validation.values.name,email:validation.values.email,password:validation.values.password}
+    :{email:validation.values.email,password:validation.values.password};
+  const button=$('#auth-submit');
+  button.disabled=true;
+  button.textContent=register?'Creating account...':'Signing in...';
+  try{
+    const data=await request(register?'/auth/register':'/auth/login',{method:'POST',body:JSON.stringify(body)});
+    state.user=data.data.user;
+    $('#auth-form').reset();
+    showApp();
+    toast(register?'Your account has been created.':'Welcome back!');
+  }catch(error){
+    $('#auth-message').textContent=error.message;
+  }finally{
+    button.disabled=false;
+    button.innerHTML=register?'Create account <span>→</span>':'Sign in <span>→</span>';
+  }
+});
+$('#auth-form').addEventListener('input',event=>{
+  if(event.target.matches('input')){
+    event.target.setCustomValidity('');
+    event.target.removeAttribute('aria-invalid');
+    $('#auth-message').textContent='';
+  }
 });
 $('#logout-button').addEventListener('click',async()=>{try{await request('/auth/logout',{method:'POST'});}catch{}state.user=null;showAuth();toast('You have signed out.');});
 document.addEventListener('click',async event=>{
