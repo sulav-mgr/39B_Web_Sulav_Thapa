@@ -25,6 +25,8 @@ test('unknown roles cannot open protected views', () => {
   assert.equal(canAccessView('Guest', 'dashboard'), false);
   assert.equal(canAccessView('Guest', 'review'), false);
   assert.equal(canAccessView(undefined, 'upload'), false);
+  assert.equal(canAccessView('Student', 'unknown-view'), false);
+  assert.equal(canAccessView('Admin', 'unknown-view'), false);
 });
 
 test('role helpers identify only the exact project roles', () => {
