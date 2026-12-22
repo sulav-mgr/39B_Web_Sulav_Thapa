@@ -48,43 +48,50 @@
   </main>
 
   <div id="app-view" class="app-shell" hidden>
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-view="dashboard"><span class="brand-mark">S</span><span>StudySwap<span class="brand-nepal"> Nepal</span></span></a>
-      <div class="side-label">WORKSPACE</div>
-      <nav class="side-nav" aria-label="Main navigation">
-        <button class="nav-link active" data-view="dashboard"><span>⌂</span> Overview</button>
-        <button class="nav-link" data-view="browse"><span>⌕</span> Explore materials</button>
-        <div id="student-navigation">
-          <button class="nav-link" data-view="my-materials"><span>▤</span> My uploads</button>
-          <button class="nav-link" data-view="upload"><span>＋</span> Share a resource</button>
-        </div>
-      </nav>
-      <div id="admin-navigation" hidden>
-        <div class="side-label side-label-spaced">ADMINISTRATION</div>
-        <nav class="side-nav" aria-label="Administration">
-          <button class="nav-link" data-view="review"><span>✓</span> Review materials</button>
-          <button class="nav-link" data-view="subjects"><span>▦</span> Manage subjects</button>
+    <header class="sidebar site-header" id="sidebar">
+      <div class="nav-wrap">
+        <a class="brand" href="#" data-view="dashboard" aria-label="StudySwap Nepal home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Study<span class="brand-accent">Swap</span></span>
+          <small>NEPAL</small>
+        </a>
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-link active" data-view="dashboard"><span aria-hidden="true">⌂</span> Home</button>
+          <button class="nav-link" data-view="browse"><span aria-hidden="true">⌕</span> Browse</button>
+          <div id="student-navigation" class="nav-group">
+            <button class="nav-link" data-view="upload"><span aria-hidden="true">＋</span> Upload</button>
+            <button class="nav-link" data-view="my-materials"><span aria-hidden="true">▤</span> My Materials</button>
+          </div>
+          <div id="admin-navigation" class="nav-group" hidden>
+            <button class="nav-link" data-view="review"><span aria-hidden="true">✓</span> Materials</button>
+            <button class="nav-link" data-view="subjects"><span aria-hidden="true">▦</span> Subjects</button>
+            <button class="nav-link placeholder-control" type="button" aria-disabled="true" title="User management will be implemented in a later sprint">Users</button>
+          </div>
         </nav>
+        <div class="sidebar-bottom">
+          <button class="profile-mini" id="profile-button" type="button" aria-label="Account profile">
+            <span class="avatar" id="user-avatar">S</span>
+            <span class="profile-copy"><strong id="user-name">Student</strong><small id="user-role">Student account</small></span>
+            <span class="profile-more" id="top-avatar" aria-hidden="true">S</span>
+          </button>
+          <button class="signout-link" id="logout-button" type="button">↪ Sign out</button>
+          <span id="breadcrumb-current" hidden>Overview</span>
+        </div>
+        <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
       </div>
-      <div class="sidebar-bottom">
-        <div class="help-card"><span class="help-icon">✦</span><strong>Share what you know.</strong><p>Your notes could make someone's next exam easier.</p></div>
-        <button class="profile-mini" id="profile-button" type="button"><span class="avatar" id="user-avatar">S</span><span class="profile-copy"><strong id="user-name">Student</strong><small id="user-role">Student account</small></span><span class="profile-more">•••</span></button>
-        <button class="signout-link" id="logout-button" type="button">↪ Sign out</button>
-      </div>
-    </aside>
+    </header>
     <div class="main-column">
-      <header class="topbar">
-        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
-        <div class="breadcrumb">StudySwap <span>/</span> <strong id="breadcrumb-current">Overview</strong></div>
-        <div class="topbar-right"><span class="status-dot"></span><span>Learning community</span><span class="top-avatar" id="top-avatar">S</span></div>
-      </header>
-      <main class="page-content" id="page-content">
-        <section class="welcome-banner"><div><span class="eyebrow eyebrow-light">YOUR LEARNING SPACE</span><h1>Welcome back, <span id="welcome-name">there</span>.</h1><p>Find the resources you need. Share the ones you've made.</p><button class="button button-white" data-view="browse">Explore resources <span>→</span></button></div><div class="banner-art" aria-hidden="true"><div class="art-circle"></div><div class="art-book">✧<br><span>LEARN</span></div><div class="art-spark">✳</div></div></section>
-        <section class="stats-grid" id="stats-grid"></section>
-        <section class="section-block"><div class="section-heading"><div><span class="eyebrow">FRESH FROM THE COMMUNITY</span><h2>Recently shared</h2></div><button class="text-button" data-view="browse">View all resources →</button></div><div class="material-grid" id="recent-materials"></div></section>
-        <section class="section-block"><div class="section-heading"><div><span class="eyebrow">FIND YOUR SUBJECT</span><h2>Browse by subject</h2></div></div><div class="subject-chips" id="subject-chips"></div></section>
-      </main>
+      <main class="page-content" id="page-content" aria-live="polite"></main>
     </div>
+    <footer class="app-footer">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="#" data-view="dashboard"><span class="brand-mark">S</span><span>Study<span class="brand-accent">Swap</span></span></a>
+        <p>Helping students across Nepal learn better through shared academic resources.</p>
+      </div>
+      <div><strong>Platform</strong><button type="button" data-view="browse">Browse materials</button><button type="button" data-view="upload">Upload resource</button><button type="button" data-view="my-materials">My materials</button></div>
+      <div><strong>Account</strong><button type="button" data-view="dashboard">Account information</button><button type="button" class="footer-placeholder" aria-disabled="true">Community guidelines</button><button type="button" class="footer-placeholder" aria-disabled="true">Help centre</button></div>
+      <small>© 2026 StudySwap Nepal · Built for learning</small>
+    </footer>
   </div>
 </body>
 </html>
