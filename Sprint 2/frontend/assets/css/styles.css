@@ -392,3 +392,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .app-footer{grid-template-columns:1fr}
   .app-footer>div:first-child{grid-column:auto}
 }
+/* Inert prototype controls: visible, clearly reserved for later sprints */
+.auth-placeholder-link-wrap{display:flex;justify-content:flex-end;margin:-3px 0 7px}
+.auth-placeholder-link{border:0;background:transparent;color:var(--blue);font-size:10px;font-weight:750;padding:5px 0;cursor:default}
+#confirm-password-field input:disabled{background:#f8fafb;color:#9aa8b6;cursor:not-allowed}
+.subject-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.placeholder-control{cursor:default!important}

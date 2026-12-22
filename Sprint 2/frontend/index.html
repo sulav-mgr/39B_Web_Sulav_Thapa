@@ -39,6 +39,8 @@
           <div class="field" id="name-field" hidden><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" minlength="2" maxlength="100" placeholder="Your name"></div>
           <div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
           <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+          <div class="field" id="confirm-password-field" hidden><label for="auth-password-confirm">Confirm password</label><input id="auth-password-confirm" type="password" disabled placeholder="Available in a later sprint" aria-disabled="true"><small class="hint">Password confirmation will be added in a later sprint.</small></div>
+          <div class="auth-placeholder-link-wrap" id="forgot-password-placeholder"><button class="auth-placeholder-link" type="button" aria-disabled="true" title="Password recovery will be implemented in a later sprint">Forgot password?</button></div>
           <button class="button button-primary button-full" id="auth-submit" type="submit">Sign in <span>→</span></button>
           <p class="form-message" id="auth-message" role="alert"></p>
         </form>
