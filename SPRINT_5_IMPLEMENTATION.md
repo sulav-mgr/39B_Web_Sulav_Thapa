@@ -198,3 +198,15 @@ For an existing Student account without a profile image, sign in and complete th
 - The Sprint 5 implementation must be smoke-tested in the user's Windows environment after the migration is applied.
 - Integration tests require a dedicated test database; they must not run on the normal development database.
 - Uploaded profile images are stored locally and are not committed to Git.
+
+## 11. GitHub Integration
+
+- Feature branch: `sprint-5`
+- Pull request: [#8 — feat(sprint5): add profile pictures and student account management](https://github.com/sulav-mgr/39B_Web_Sulav_Thapa/pull/8)
+- PR target: `main`
+- Merge status: Merged
+- Merge commit: `6caea19b96ce19a27bbb70ad0cf915d816966503`
+- Merge method: normal merge commit
+- Verified `main` includes the Sprint 5 migration, implementation record and Postman collection.
+
+The changes are pushed and available from `origin/main`. Runtime execution of the new migration, backend/frontend tests and browser smoke tests remains a local verification step because those commands could not be run in the GitHub repository environment used to author this change.
