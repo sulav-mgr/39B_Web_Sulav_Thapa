@@ -1,17 +1,19 @@
 import { API, request } from './services/api.mjs';
 import { canAccessView, isAdmin, isStudent } from './utils/access-control.mjs';
-import { validateAuthForm, validateMaterialForm } from './utils/validation.mjs';
-const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], editingMaterialId:null, page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
+import { validateAuthForm, validateMaterialForm, validateProfilePicture } from './utils/validation.mjs';
+const state = { user:null, view:'dashboard', subjects:[], materials:[], myMaterials:[], adminMaterials:[], users:[], editingMaterialId:null, editingUserId:null, page:1, filters:{q:'',subjectId:'',semester:'',materialType:''} };
 const $ = (selector, root=document) => root.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const initials = name => (name || 'S').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
+function profileImageUrl(user){return user?.profile_picture_url?new URL(user.profile_picture_url,API).href:'';}
+function setAvatar(element,user){if(!element)return;element.replaceChildren();const src=profileImageUrl(user);if(src){const image=document.createElement('img');image.src=src;image.alt=(user.name||'User')+' profile picture';element.append(image);}else{element.textContent=initials(user?.name);}}
 function toast(message, error=false){const item=document.createElement('div');item.className='toast'+(error?' error':'');item.textContent=message;$('#toast-region').append(item);setTimeout(()=>item.remove(),3600);}
 function showAuth(mode='login'){
   $('#auth-view').hidden=false;$('#app-view').hidden=true;
   const register=mode==='register';
   $('#login-tab').classList.toggle('active',!register);$('#register-tab').classList.toggle('active',register);
   $('#login-tab').setAttribute('aria-selected',String(!register));$('#register-tab').setAttribute('aria-selected',String(register));
-  $('#name-field').hidden=!register;$('#auth-name').required=register;$('#confirm-password-field').hidden=!register;$('#forgot-password-placeholder').hidden=register;$('#auth-name').minLength=register?2:0;
+  $('#name-field').hidden=!register;$('#auth-name').required=register;$('#profile-picture-field').hidden=!register;$('#auth-profile-picture').required=register;$('#auth-profile-picture').value='';$('#confirm-password-field').hidden=!register;$('#forgot-password-placeholder').hidden=register;$('#auth-name').minLength=register?2:0;
   $('#auth-password').minLength=register?8:0;
   ['auth-name','auth-email','auth-password'].forEach(id=>{const input=$('#'+id);input.setCustomValidity('');input.removeAttribute('aria-invalid');});
   $('#auth-title').textContent=register?'Create your student account':'Sign in to your space';
@@ -24,7 +26,7 @@ function showApp(){
   $('#auth-view').hidden=true;$('#app-view').hidden=false;
   const name=state.user.name||'Student';const avatar=initials(name);
   $('#user-name').textContent=name;$('#user-role').textContent=state.user.role+' account';
-  $('#user-avatar').textContent=avatar;$('#top-avatar').textContent=avatar;$('#welcome-name').textContent=name.split(' ')[0];
+  setAvatar($('#user-avatar'),state.user);setAvatar($('#top-avatar'),state.user);$('#welcome-name').textContent=name.split(' ')[0];
   $('#admin-navigation').hidden=!isAdmin(state.user.role);
   $('#student-navigation').hidden=!isStudent(state.user.role);
   renderView('dashboard');
@@ -78,7 +80,7 @@ function materialCard(m, actions=''){
 }
 function empty(message, detail, action=''){return '<div class="empty-state"><strong>'+esc(message)+'</strong><p>'+esc(detail)+'</p>'+action+'</div>';}
 function pageHeader(kicker,title,description,action=''){return '<div class="page-title-row"><div><span class="eyebrow">'+esc(kicker)+'</span><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+action+'</div>';}
-function setActive(view){const activeView=view==='edit-material'?'my-materials':view;document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===activeView));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource','edit-material':'Edit material',review:'Review materials',subjects:'Manage subjects'})[view]||'Overview';}
+function setActive(view){const activeView=view==='edit-material'?'my-materials':view;document.querySelectorAll('.nav-link').forEach(button=>button.classList.toggle('active',button.dataset.view===activeView));$('#breadcrumb-current').textContent=({dashboard:'Overview',browse:'Explore materials','my-materials':'My uploads',upload:'Share a resource','edit-material':'Edit material',review:'Review materials',subjects:'Manage subjects',users:'Manage users',profile:'My profile'})[view]||'Overview';}
 function dashboardHeroMarkup(uploadCount){
   return '<section class="dashboard-hero">'+
     '<div class="hero-copy"><span class="pill">Built for students, shared by students</span><p class="welcome-kicker">WELCOME BACK, '+esc((state.user?.name||'STUDENT').split(' ')[0].toUpperCase())+'</p><h1>Better resources.<br><em>Stronger learning.</em></h1><p>Discover and share quality academic materials with students across Nepal. Notes, past papers, guides and more — all in one trusted place.</p>'+
@@ -100,6 +102,25 @@ async function renderView(view){
         '<section class="section-block account-section"><div class="section-heading"><div><span class="eyebrow">YOUR PROFILE</span><h2>Account information</h2></div></div><div class="account-grid"><div class="account-item"><small>Full name</small><strong>'+esc(state.user.name||'Not available')+'</strong></div><div class="account-item"><small>Email address</small><strong>'+esc(state.user.email||'Not available')+'</strong></div><div class="account-item"><small>Account role</small><strong>'+esc(state.user.role||'Not available')+'</strong></div><div class="account-item"><small>Joined on</small><strong>'+esc(state.user.created_at?new Date(state.user.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'Not available')+'</strong></div></div></section>'+
         '<section class="section recent"><div class="section-heading-row"><div><span class="eyebrow">FRESH FROM THE COMMUNITY</span><h2>Recently approved</h2></div><button class="text-button" data-view="browse">View all <span>→</span></button></div><div class="material-grid">'+(state.materials.map(m=>materialCard(m)).join('')||empty('No resources yet','Be the first to share a study resource.'))+'</div></section>'+
         '<section class="section subjects-section"><div class="section-heading-row"><div><span class="eyebrow">FIND YOUR SUBJECT</span><h2>Browse by subject</h2></div></div><div class="subject-chips">'+state.subjects.map(s=>'<button class="subject-chip" data-subject="'+s.id+'">'+esc(s.subject_name)+' · '+s.material_count+'</button>').join('')+'</div></section>';
+    } else if(view==='profile'){
+      const picture=profileImageUrl(state.user);
+      const missingPicture=state.user.role==='Student'&&!picture;
+      root.innerHTML=pageHeader('YOUR ACCOUNT','My profile','Manage your personal details and profile picture.')+
+        '<div class="profile-layout"><section class="profile-photo-card"><div class="profile-photo">'+(picture?'<img src="'+esc(picture)+'" alt="Your profile picture">':esc(initials(state.user.name)))+'</div><div><h2>'+esc(state.user.name)+'</h2><p>'+esc(state.user.email)+'</p><p class="hint">'+esc(state.user.role)+' account</p></div></section>'+
+        '<section class="profile-form-card"><h2 class="form-section-title">Personal details</h2><form class="form-card" id="profile-form"><div class="form-grid"><div class="field"><label for="profile-name">Full name</label><input id="profile-name" name="name" minlength="2" maxlength="100" required value="'+esc(state.user.name)+'"></div><div class="field"><label for="profile-email">Email address</label><input id="profile-email" name="email" type="email" maxlength="254" required value="'+esc(state.user.email)+'"></div><div class="field wide file-drop"><label for="profile-picture">Profile picture '+(missingPicture?'*':'(optional replacement)')+'</label><input id="profile-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" '+(missingPicture?'required':'')+'><p class="hint">JPG or PNG, up to 5 MB. '+(state.user.role==='Student'?'Student accounts must always have a profile picture.':'Profile picture is optional for administrators.')+'</p></div></div><div class="form-actions"><button class="button button-primary" type="submit">Save profile</button></div></form>'+
+        (state.user.role==='Student'?'<div class="profile-danger-zone"><h3>Delete account</h3><p>This permanently deletes your student account and the materials you uploaded. Enter your password to confirm.</p><button class="button button-danger" type="button" data-delete-account>Delete my account</button></div>':'')+
+        '</section></div>';
+    } else if(view==='users'){
+      const data=await request('/admin/users?limit=100');state.users=data.data.users||[];
+      const editing=state.editingUserId?state.users.find(user=>String(user.id)===String(state.editingUserId)):null;
+      const form=editing
+        ?'<section class="people-form-card"><h2 class="form-section-title">Edit student account</h2><form class="form-card" id="edit-student-form" data-user-id="'+esc(editing.id)+'"><div class="form-grid"><div class="field"><label for="edit-student-name">Full name</label><input id="edit-student-name" name="name" minlength="2" maxlength="100" required value="'+esc(editing.name)+'"></div><div class="field"><label for="edit-student-email">Email address</label><input id="edit-student-email" name="email" type="email" maxlength="254" required value="'+esc(editing.email)+'"></div><div class="field wide file-drop"><label for="edit-student-picture">Replace profile picture (optional)</label><input id="edit-student-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div></div><div class="form-actions"><button class="button button-primary" type="submit">Save student</button><button class="button button-soft" type="button" data-cancel-user-edit>Cancel</button></div></form></section>'
+        :'<section class="people-form-card"><h2 class="form-section-title">Add a student</h2><form class="form-card" id="create-student-form"><div class="form-grid"><div class="field"><label for="new-student-name">Full name *</label><input id="new-student-name" name="name" minlength="2" maxlength="100" required></div><div class="field"><label for="new-student-email">Email address *</label><input id="new-student-email" name="email" type="email" maxlength="254" required></div><div class="field"><label for="new-student-password">Temporary password *</label><input id="new-student-password" name="password" type="password" minlength="8" maxlength="72" required></div><div class="field file-drop"><label for="new-student-picture">Profile picture *</label><input id="new-student-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></div></div><p class="hint">New accounts created here are Student accounts. A profile picture is required.</p><div class="form-actions"><button class="button button-primary" type="submit">Create student</button></div></form></section>';
+      root.innerHTML=pageHeader('ADMINISTRATION','Manage users','Create, update and remove student accounts.')+form+
+        '<div class="people-toolbar"><input class="toolbar-input" id="users-search" placeholder="Search students by name or email"><span class="hint">'+state.users.length+' students displayed</span></div>'+
+        '<div class="people-table-wrap"><table class="people-table"><thead><tr><th>Student</th><th>Email</th><th>Joined</th><th>Actions</th></tr></thead><tbody>'+
+        (state.users.map(user=>'<tr><td><div class="student-person"><span class="student-photo">'+(user.profile_picture_url?'<img src="'+esc(new URL(user.profile_picture_url,API).href)+'" alt="">':esc(initials(user.name)))+'</span><strong>'+esc(user.name)+'</strong></div></td><td>'+esc(user.email)+'</td><td>'+esc(new Date(user.created_at).toLocaleDateString())+'</td><td><div class="person-actions"><button class="button button-soft button-small" data-edit-user="'+esc(user.id)+'">Edit</button><button class="button button-danger button-small" data-delete-user="'+esc(user.id)+'">Delete</button></div></td></tr>').join('')||'<tr><td colspan="4">No student accounts found.</td></tr>')+
+        '</tbody></table></div>';
     } else if(view==='browse'){
       await loadSubjects();
       const query=new URLSearchParams(Object.fromEntries(Object.entries(state.filters).filter(([,v])=>v)));
@@ -151,14 +172,24 @@ $('#auth-form').addEventListener('submit',async event=>{
     return;
   }
 
-  const body=register
-    ?{name:validation.values.name,email:validation.values.email,password:validation.values.password}
-    :{email:validation.values.email,password:validation.values.password};
+  let requestBody;
+  if(register){
+    const selectedPicture=form.get('profilePicture');
+    const pictureValidation=validateProfilePicture(selectedPicture,{required:true});
+    if(!pictureValidation.valid){$('#auth-message').textContent=pictureValidation.errors.join(' ');return;}
+    requestBody=new FormData();
+    requestBody.set('name',validation.values.name);
+    requestBody.set('email',validation.values.email);
+    requestBody.set('password',validation.values.password);
+    requestBody.set('profilePicture',selectedPicture);
+  }else{
+    requestBody=JSON.stringify({email:validation.values.email,password:validation.values.password});
+  }
   const button=$('#auth-submit');
   button.disabled=true;
   button.textContent=register?'Creating account...':'Signing in...';
   try{
-    const data=await request(register?'/auth/register':'/auth/login',{method:'POST',body:JSON.stringify(body)});
+    const data=await request(register?'/auth/register':'/auth/login',{method:'POST',body:requestBody});
     state.user=data.data.user;
     $('#auth-form').reset();
     showApp();
@@ -186,6 +217,10 @@ document.addEventListener('click',async event=>{
   const remove=event.target.closest('[data-delete-material]');if(remove&&confirm('Delete this material permanently?')){try{await request('/materials/'+remove.dataset.deleteMaterial,{method:'DELETE'});toast('Material deleted.');renderView('my-materials');}catch(error){toast(error.message,true);}return;}
   const review=event.target.closest('[data-review]');if(review){let rejectionReason=null;if(review.dataset.status==='Rejected'){rejectionReason=prompt('Why are you rejecting this material? (Optional)');if(rejectionReason===null)return;}try{await request('/admin/materials/'+review.dataset.review+'/status',{method:'PATCH',body:JSON.stringify({status:review.dataset.status,rejectionReason})});toast('Material '+review.dataset.status.toLowerCase()+'.');renderView('review');}catch(error){toast(error.message,true);}return;}
   const adminDelete=event.target.closest('[data-admin-delete]');if(adminDelete&&confirm('Permanently delete this material?')){try{await request('/admin/materials/'+adminDelete.dataset.adminDelete,{method:'DELETE'});toast('Material removed.');renderView('review');}catch(error){toast(error.message,true);}return;}
+  const editUser=event.target.closest('[data-edit-user]');if(editUser){state.editingUserId=editUser.dataset.editUser;renderView('users');return;}
+  if(event.target.closest('[data-cancel-user-edit]')){state.editingUserId=null;renderView('users');return;}
+  const deleteUser=event.target.closest('[data-delete-user]');if(deleteUser&&confirm('Delete this student account and all materials uploaded by this student?')){try{await request('/admin/users/'+deleteUser.dataset.deleteUser,{method:'DELETE'});toast('Student account deleted.');state.editingUserId=null;renderView('users');}catch(error){toast(error.message,true);}return;}
+  if(event.target.closest('[data-delete-account]')){if(!confirm('This permanently deletes your account and uploaded materials. Continue?'))return;const password=prompt('Enter your password to confirm account deletion:');if(!password)return;try{await request('/auth/account',{method:'DELETE',body:JSON.stringify({password})});state.user=null;showAuth();toast('Your account has been deleted.');}catch(error){toast(error.message,true);}return;}
   const deleteSubject=event.target.closest('[data-delete-subject]');if(deleteSubject&&confirm('Delete this subject? Subjects used by materials cannot be deleted.')){try{await request('/subjects/'+deleteSubject.dataset.deleteSubject,{method:'DELETE'});toast('Subject deleted.');renderView('subjects');}catch(error){toast(error.message,true);}return;}
 });
 document.addEventListener('submit',async event=>{
@@ -214,6 +249,37 @@ document.addEventListener('submit',async event=>{
     }
   }
   if(event.target.id==='subject-form'){event.preventDefault();const subjectName=new FormData(event.target).get('subjectName');try{await request('/subjects',{method:'POST',body:JSON.stringify({subjectName})});toast('Subject added.');renderView('subjects');}catch(error){toast(error.message,true);}}
+  if(event.target.id==='profile-form'){
+    event.preventDefault();
+    const form=new FormData(event.target);
+    const picture=form.get('profilePicture');
+    const validation=validateProfilePicture(picture,{required:state.user.role==='Student'&&!state.user.profile_picture_url});
+    if(!validation.valid){toast(validation.errors.join(' '),true);return;}
+    if(!picture||!picture.size)form.delete('profilePicture');
+    const button=event.target.querySelector('button[type="submit"]');button.disabled=true;
+    try{const data=await request('/auth/profile',{method:'PATCH',body:form});state.user=data.data.user;showApp();toast('Profile saved successfully.');}
+    catch(error){toast(error.message,true);button.disabled=false;}
+  }
+  if(event.target.id==='create-student-form'){
+    event.preventDefault();
+    const form=new FormData(event.target);
+    const authValidation=validateAuthForm({mode:'register',name:form.get('name'),email:form.get('email'),password:form.get('password')});
+    const pictureValidation=validateProfilePicture(form.get('profilePicture'),{required:true});
+    if(!authValidation.valid||!pictureValidation.valid){toast([...authValidation.errors,...pictureValidation.errors].join(' '),true);return;}
+    const button=event.target.querySelector('button[type="submit"]');button.disabled=true;
+    try{await request('/admin/users',{method:'POST',body:form});toast('Student account created.');renderView('users');}
+    catch(error){toast(error.message,true);button.disabled=false;}
+  }
+  if(event.target.id==='edit-student-form'){
+    event.preventDefault();
+    const form=new FormData(event.target);const picture=form.get('profilePicture');
+    const validation=validateProfilePicture(picture);
+    if(!validation.valid){toast(validation.errors.join(' '),true);return;}
+    if(!picture||!picture.size)form.delete('profilePicture');
+    const button=event.target.querySelector('button[type="submit"]');button.disabled=true;
+    try{await request('/admin/users/'+event.target.dataset.userId,{method:'PATCH',body:form});state.editingUserId=null;toast('Student account updated.');renderView('users');}
+    catch(error){toast(error.message,true);button.disabled=false;}
+  }
 });
 document.addEventListener('click',event=>{
   if(event.target.id==='clear-filters'){state.filters={q:'',subjectId:'',semester:'',materialType:''};state.page=1;renderView('browse');}
