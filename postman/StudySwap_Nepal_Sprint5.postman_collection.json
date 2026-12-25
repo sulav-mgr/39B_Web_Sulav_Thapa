@@ -68,6 +68,10 @@
     {
       "key": "studentProfileUrl",
       "value": ""
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5000"
     }
   ],
   "item": [
@@ -201,7 +205,8 @@
                   "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
                   "const result = pm.response.json();",
                   "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
-                  "pm.test('Profile includes a picture', function () { pm.expect(result.data.user.profile_picture_url).to.be.a('string'); });"
+                  "pm.test('Profile includes a picture', function () { pm.expect(result.data.user.profile_picture_url).to.be.a('string'); });",
+                  "pm.environment.set('studentProfileUrl', pm.environment.get('origin') + result.data.user.profile_picture_url);"
                 ]
               }
             }
@@ -256,7 +261,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}{{studentProfileUrl}}",
+            "url": "{{origin}}{{studentProfileUrl}}",
             "description": ""
           },
           "event": [
@@ -570,7 +575,8 @@
                   "const result = pm.response.json();",
                   "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
                   "if (result.data && result.data.material.id !== undefined) pm.environment.set('materialId', result.data.material.id);",
-                  "if (result.data && result.data.material.file_url !== undefined) pm.environment.set('materialFileUrl', result.data.material.file_url);"
+                  "if (result.data && result.data.material.file_url !== undefined) pm.environment.set('materialFileUrl', result.data.material.file_url);",
+                  "pm.environment.set('materialFileUrl', pm.environment.get('origin') + result.data.material.file_url);"
                 ]
               }
             }
@@ -679,7 +685,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}{{materialFileUrl}}",
+            "url": "{{origin}}{{materialFileUrl}}",
             "description": ""
           },
           "event": [
