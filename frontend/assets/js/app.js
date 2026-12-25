@@ -90,6 +90,7 @@ function dashboardHeroMarkup(uploadCount){
   '</section>';
 }
 async function renderView(view){
+  if(state.user?.role==='Student'&&!state.user.profile_picture_url&&view!=='profile'){toast('Add a profile picture to complete your student profile.');view='profile';}
   if(!canAccessView(state.user?.role,view)){toast('Your account does not have access to that page.',true);view='dashboard';}
   state.view=view;setActive(view);$('#sidebar').classList.remove('open');
   const root=$('#page-content');
@@ -114,7 +115,7 @@ async function renderView(view){
       const data=await request('/admin/users?limit=100');state.users=data.data.users||[];
       const editing=state.editingUserId?state.users.find(user=>String(user.id)===String(state.editingUserId)):null;
       const form=editing
-        ?'<section class="people-form-card"><h2 class="form-section-title">Edit student account</h2><form class="form-card" id="edit-student-form" data-user-id="'+esc(editing.id)+'"><div class="form-grid"><div class="field"><label for="edit-student-name">Full name</label><input id="edit-student-name" name="name" minlength="2" maxlength="100" required value="'+esc(editing.name)+'"></div><div class="field"><label for="edit-student-email">Email address</label><input id="edit-student-email" name="email" type="email" maxlength="254" required value="'+esc(editing.email)+'"></div><div class="field wide file-drop"><label for="edit-student-picture">Replace profile picture (optional)</label><input id="edit-student-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div></div><div class="form-actions"><button class="button button-primary" type="submit">Save student</button><button class="button button-soft" type="button" data-cancel-user-edit>Cancel</button></div></form></section>'
+        ?'<section class="people-form-card"><h2 class="form-section-title">Edit student account</h2><form class="form-card" id="edit-student-form" data-user-id="'+esc(editing.id)+'"><div class="form-grid"><div class="field"><label for="edit-student-name">Full name</label><input id="edit-student-name" name="name" minlength="2" maxlength="100" required value="'+esc(editing.name)+'"></div><div class="field"><label for="edit-student-email">Email address</label><input id="edit-student-email" name="email" type="email" maxlength="254" required value="'+esc(editing.email)+'"></div><div class="field wide file-drop"><label for="edit-student-picture">Replace profile picture '+(editing.profile_picture_url?'(optional)':'*')+'</label><input id="edit-student-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" '+(editing.profile_picture_url?'':'required')+'></div></div><div class="form-actions"><button class="button button-primary" type="submit">Save student</button><button class="button button-soft" type="button" data-cancel-user-edit>Cancel</button></div></form></section>'
         :'<section class="people-form-card"><h2 class="form-section-title">Add a student</h2><form class="form-card" id="create-student-form"><div class="form-grid"><div class="field"><label for="new-student-name">Full name *</label><input id="new-student-name" name="name" minlength="2" maxlength="100" required></div><div class="field"><label for="new-student-email">Email address *</label><input id="new-student-email" name="email" type="email" maxlength="254" required></div><div class="field"><label for="new-student-password">Temporary password *</label><input id="new-student-password" name="password" type="password" minlength="8" maxlength="72" required></div><div class="field file-drop"><label for="new-student-picture">Profile picture *</label><input id="new-student-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required></div></div><p class="hint">New accounts created here are Student accounts. A profile picture is required.</p><div class="form-actions"><button class="button button-primary" type="submit">Create student</button></div></form></section>';
       root.innerHTML=pageHeader('ADMINISTRATION','Manage users','Create, update and remove student accounts.')+form+
         '<div class="people-toolbar"><input class="toolbar-input" id="users-search" placeholder="Search students by name or email"><span class="hint">'+state.users.length+' students displayed</span></div>'+
@@ -288,6 +289,12 @@ document.addEventListener('click',event=>{
   if(event.target.id==='mobile-menu')$('#sidebar').classList.toggle('open');
 });
 document.addEventListener('change',event=>{
+  if(event.target.id==='users-search'){
+    const query=event.target.value.trim().toLowerCase();
+    const filtered=state.users.filter(user=>user.name.toLowerCase().includes(query)||user.email.toLowerCase().includes(query));
+    const tbody=$('.people-table tbody');
+    if(tbody)tbody.innerHTML=filtered.map(user=>'<tr><td><div class="student-person"><span class="student-photo">'+(user.profile_picture_url?'<img src="'+esc(new URL(user.profile_picture_url,API).href)+'" alt="">':esc(initials(user.name)))+'</span><strong>'+esc(user.name)+'</strong></div></td><td>'+esc(user.email)+'</td><td>'+esc(new Date(user.created_at).toLocaleDateString())+'</td><td><div class="person-actions"><button class="button button-soft button-small" data-edit-user="'+esc(user.id)+'">Edit</button><button class="button button-danger button-small" data-delete-user="'+esc(user.id)+'">Delete</button></div></td></tr>').join('')||'<tr><td colspan="4">No matching students.</td></tr>';
+  }
   if(event.target.id==='review-status'||event.target.id==='review-search'){
     const status=$('#review-status').value.toLowerCase();const query=$('#review-search').value.toLowerCase();
     const filtered=state.adminMaterials.filter(m=>(!status||m.status.toLowerCase()===status)&&(!query||m.title.toLowerCase().includes(query)||m.subject_name.toLowerCase().includes(query)));
