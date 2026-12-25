@@ -195,8 +195,9 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.equal(updateManagedStudent.data.data.user.name, 'Managed Student Updated');
     const deleteManagedStudent = await request('/api/admin/users/' + managedStudentId, { method: 'DELETE', cookie: adminCookie });
     assert.equal(deleteManagedStudent.response.status, 200);
-    const deletedManagedStudent = await request('/api/admin/users/' + managedStudentId, { cookie: adminCookie });
-    assert.equal(deletedManagedStudent.response.status, 404);
+    const managedStudentsAfterDelete = await request('/api/admin/users', { cookie: adminCookie });
+    assert.equal(managedStudentsAfterDelete.response.status, 200);
+    assert.equal(managedStudentsAfterDelete.data.data.users.some((item) => String(item.id) === String(managedStudentId)), false);
 
     const adminOwnUploads = await request('/api/materials/mine', { cookie: adminCookie });
     assert.equal(adminOwnUploads.response.status, 403);
