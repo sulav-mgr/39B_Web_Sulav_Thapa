@@ -22,7 +22,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
   }
 
   const result = await req.app.locals.db.query(
-    'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, profile_picture_url, created_at FROM users WHERE id = $1',
     [payload.sub],
   );
   if (result.rowCount === 0) throw new HttpError(401, 'The account for this session no longer exists.');
@@ -53,7 +53,7 @@ const optionalAuthenticate = asyncHandler(async (req, res, next) => {
   }
 
   const result = await req.app.locals.db.query(
-    'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, profile_picture_url, created_at FROM users WHERE id = $1',
     [payload.sub],
   );
   if (result.rowCount === 0) throw new HttpError(401, 'The account for this session no longer exists.');
