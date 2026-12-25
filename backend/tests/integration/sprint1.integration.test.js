@@ -136,12 +136,19 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.equal(profileImage.response.status, 200);
     assert.ok(profileImage.response.headers.get('content-type').includes('image/png'));
 
+    const oldProfileImageUrl = currentProfile.data.data.user.profile_picture_url;
     const profileUpdateForm = new FormData();
     profileUpdateForm.append('name', 'Updated Integration Student');
     profileUpdateForm.append('email', studentEmail);
+    profileUpdateForm.append('profilePicture', new Blob([profilePngBytes], { type: 'image/png' }), 'replacement-profile.png');
     const profileUpdate = await request('/api/auth/profile', { method: 'PATCH', cookie: loggedInCookie, body: profileUpdateForm });
     assert.equal(profileUpdate.response.status, 200);
     assert.equal(profileUpdate.data.data.user.name, 'Updated Integration Student');
+    assert.notEqual(profileUpdate.data.data.user.profile_picture_url, oldProfileImageUrl);
+    const replacedProfileImage = await request(profileUpdate.data.data.user.profile_picture_url);
+    assert.equal(replacedProfileImage.response.status, 200);
+    const oldProfileImage = await request(oldProfileImageUrl);
+    assert.equal(oldProfileImage.response.status, 404);
 
     const adminProfileForm = new FormData();
     adminProfileForm.append('name', 'Updated Integration Admin');
@@ -149,6 +156,12 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     const adminProfileUpdate = await request('/api/auth/profile', { method: 'PATCH', cookie: adminCookie, body: adminProfileForm });
     assert.equal(adminProfileUpdate.response.status, 200);
     assert.equal(adminProfileUpdate.data.data.user.profile_picture_url, null);
+    const blockedAdminSelfDelete = await request('/api/auth/account', {
+      method: 'DELETE', cookie: adminCookie,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: adminPassword }),
+    });
+    assert.equal(blockedAdminSelfDelete.response.status, 403);
 
     const missingPhotoRegistration = await request('/api/auth/register', {
       method: 'POST',
