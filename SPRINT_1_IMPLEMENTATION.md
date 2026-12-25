@@ -239,11 +239,7 @@ npm install
 
 Create a private `backend/.env` file and configure `DATABASE_URL` and `JWT_SECRET` (at least 32 characters). Add `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running the administrator seed command. Do not commit `.env`.
 
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
+No environment example file is included in this project. Create `backend/.env` manually and keep it private.
 
 #### 4. Create the database tables
 
