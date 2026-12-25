@@ -31,30 +31,29 @@ The frontend is a responsive browser application connected to the existing Sprin
 
 ```text
 frontend/
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── README.md
-    ├── assets/
-    │   ├── css/
-    │   │   └── styles.css
-    │   └── js/
-    │       ├── app.js
-    │       ├── services/
-    │       │   └── api.mjs
-    │       └── utils/
-    │           ├── access-control.mjs
-    │           └── validation.mjs
-    └── tests/
-        ├── access-control.test.mjs
-        └── validation.test.mjs
+├── index.html
+├── package.json
+├── README.md
+├── assets/
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── app.js
+│       ├── services/
+│       │   └── api.mjs
+│       └── utils/
+│           ├── access-control.mjs
+│           └── validation.mjs
+└── tests/
+    ├── access-control.test.mjs
+    └── validation.test.mjs
 ```
 
 `app.js` controls the application views and interactions. API communication is kept in `services/api.mjs`. Reusable access checks and form validation live in `utils/`. The tests are separate from the browser application code. The frontend uses native browser ES modules and does not require a build step or frontend framework.
 
 ## Run locally
 
-1. Start PostgreSQL using the Sprint 1 setup.
+1. Start PostgreSQL from the repository root using `docker compose up -d postgres`, or use your configured local PostgreSQL service.
 2. Configure the existing backend environment file at `backend/.env`. Keep this local file private and do not commit it.
 3. In a terminal, start the backend API:
 
