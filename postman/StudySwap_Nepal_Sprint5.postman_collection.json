@@ -276,42 +276,6 @@
               }
             }
           ]
-        },
-        {
-          "name": "Delete own student account (run last)",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\"password\":\"{{studentPassword}}\"}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/auth/account",
-            "description": "This removes the signed-in student account and their uploaded materials. Run only after the rest of the student tests."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
-                  "const result = pm.response.json();",
-                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -432,28 +396,6 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/subjects/{{subjectId}}",
-            "description": ""
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
-                  "const result = pm.response.json();",
-                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Delete subject (run after deleting test material)",
-          "request": {
-            "method": "DELETE",
-            "header": [],
             "url": "{{baseUrl}}/subjects/{{subjectId}}",
             "description": ""
           },
@@ -1068,6 +1010,139 @@
                   "const result = pm.response.json();",
                   "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
                   "pm.test('Admin photo remains optional', function () { pm.expect(result.data.user.role).to.eql('Admin'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 — Clean up test records (run last)",
+      "item": [
+        {
+          "name": "Login as admin for cleanup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete subject (run after deleting test material)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/subjects/{{subjectId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentEmail}}\",\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('studentId', result.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete own student account (run last)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/account",
+            "description": "This removes the signed-in student account and their uploaded materials. Run only after the rest of the student tests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
                 ]
               }
             }
