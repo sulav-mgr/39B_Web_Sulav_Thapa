@@ -2,20 +2,20 @@
   "name": "studyswap-nepal-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Sprint 1 backend API for StudySwap Nepal",
-  "main": "src/server.js",
+  "description": "Express and PostgreSQL API for StudySwap Nepal",
+  "main": "server.js",
   "type": "commonjs",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
     "migrate": "node src/db/migrate.js",
     "seed:admin": "node src/db/seed-admin.js",
     "test": "node --test tests/unit/*.test.js",
     "test:integration": "node --test tests/integration/*.test.js",
-    "check": "node --check src/server.js && node --check src/app.js"
+    "check": "node --check server.js && node --check src/app.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

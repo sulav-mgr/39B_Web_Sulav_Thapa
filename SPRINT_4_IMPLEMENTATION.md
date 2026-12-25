@@ -2,7 +2,7 @@
 
 ## 1. Sprint Overview
 
-Sprint 4 continues the existing StudySwap Nepal application. It builds on the Sprint 1 Express/PostgreSQL backend and the frontend developed in Sprint 2 and extended in Sprint 3. The work extends the existing frontend in `Sprint 2/frontend`; it does not create a second frontend application.
+Sprint 4 continues the existing StudySwap Nepal application. It builds on the Sprint 1 Express/PostgreSQL backend and the frontend developed in Sprint 2 and extended in Sprint 3. The work extends the existing frontend in `frontend`; it does not create a second frontend application.
 
 ## 2. Requirements and Implementation
 
@@ -64,7 +64,7 @@ The frontend keeps responsibilities separated:
 - `tests/` — frontend unit tests.
 - `assets/css/styles.css` — shared responsive styling.
 
-The existing backend remains organized into routes, controllers, middleware, database migrations, utilities and tests under `Sprint 1/backend`.
+The existing backend remains organized into routes, controllers, middleware, database migrations, utilities and tests under `backend`.
 
 ## 3. Validation Rules
 
@@ -85,26 +85,26 @@ The backend continues to validate submitted values, inspect uploaded file signat
 | File | Purpose |
 |---|---|
 | `.gitignore` | Excludes local environment files, dependencies and generated test output. |
-| `Sprint 2/frontend/index.html` | Loads the frontend as an ES module and separates Student navigation. |
-| `Sprint 2/frontend/assets/js/app.js` | Integrates authentication validation, role-aware navigation and material edit/update flow. |
-| `Sprint 2/frontend/assets/js/services/api.mjs` | Centralizes API requests and session-cookie handling. |
-| `Sprint 2/frontend/assets/js/utils/access-control.mjs` | Defines which role can open each frontend view. |
-| `Sprint 2/frontend/assets/js/utils/validation.mjs` | Defines reusable form validation. |
-| `Sprint 2/frontend/assets/css/styles.css` | Styles edit-form attachments, action buttons and disabled states. |
-| `Sprint 2/frontend/tests/` | Tests access control and form validation. |
-| `Sprint 2/frontend/package.json` | Defines the frontend test command and ES module project type. |
-| `Sprint 1/backend/package.json` | Uses a direct file glob for the integration-test command. |
-| `Sprint 1/backend/tests/integration/sprint1.integration.test.js` | Adds Admin and non-owner Student CRUD permission assertions. |
+| `frontend/index.html` | Loads the frontend as an ES module and separates Student navigation. |
+| `frontend/assets/js/app.js` | Integrates authentication validation, role-aware navigation and material edit/update flow. |
+| `frontend/assets/js/services/api.mjs` | Centralizes API requests and session-cookie handling. |
+| `frontend/assets/js/utils/access-control.mjs` | Defines which role can open each frontend view. |
+| `frontend/assets/js/utils/validation.mjs` | Defines reusable form validation. |
+| `frontend/assets/css/styles.css` | Styles edit-form attachments, action buttons and disabled states. |
+| `frontend/tests/` | Tests access control and form validation. |
+| `frontend/package.json` | Defines the frontend test command and ES module project type. |
+| `backend/package.json` | Uses a direct file glob for the integration-test command. |
+| `backend/tests/integration/sprint1.integration.test.js` | Adds Admin and non-owner Student CRUD permission assertions. |
 
 ## 5. Testing
 
-Run the frontend tests from `Sprint 2/frontend`:
+Run the frontend tests from `frontend`:
 
 ```powershell
 npm test
 ```
 
-Run backend unit tests and syntax checks from `Sprint 1/backend`:
+Run backend unit tests and syntax checks from `backend`:
 
 ```powershell
 npm test
@@ -129,7 +129,7 @@ The integration suite is intentionally skipped when `TEST_DATABASE_URL` is not c
 
 ## 6. Run the Website
 
-Start the backend from `Sprint 1/backend` using `npm run dev`. Start the static frontend server from `Sprint 2/frontend` using `python -m http.server 5500`, then open `http://localhost:5500`.
+Start the backend from `backend` using `npm run dev`. Start the static frontend server from `frontend` using `python -m http.server 5500`, then open `http://localhost:5500`.
 
 ## 7. Scope Boundary
 

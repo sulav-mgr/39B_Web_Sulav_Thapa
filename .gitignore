@@ -7,7 +7,11 @@
 **/node_modules/
 **/coverage/
 
-# Local operating-system and log files
+# Local uploaded files (keep the storage directory placeholder)
+backend/storage/**
+!backend/storage/.gitkeep
+
+# Operating-system and log files
 .DS_Store
 Thumbs.db
 *.log
