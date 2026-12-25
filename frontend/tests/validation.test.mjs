@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAuthForm, validateMaterialForm } from '../assets/js/utils/validation.mjs';
+import { validateAuthForm, validateMaterialForm, validateProfilePicture } from '../assets/js/utils/validation.mjs';
 
 function form(values = {}) {
   return { get: (name) => values[name] ?? null };
@@ -127,4 +127,16 @@ test('material validation rejects file extensions and MIME types that do not mat
 
   assert.equal(result.valid, false);
   assert.match(result.errors.join(' '), /Choose a PDF file/);
+});
+
+test('Student registration requires a JPG or PNG profile picture', () => {
+  assert.equal(validateProfilePicture(null, { required: true }).valid, false);
+  assert.equal(validateProfilePicture({ name: 'avatar.jpg', type: 'image/jpeg', size: 4096 }, { required: true }).valid, true);
+  assert.equal(validateProfilePicture({ name: 'avatar.png', type: 'image/png', size: 4096 }, { required: true }).valid, true);
+});
+
+test('administrator profile pictures are optional but selected images are validated', () => {
+  assert.equal(validateProfilePicture(null).valid, true);
+  assert.equal(validateProfilePicture({ name: 'script.svg', type: 'image/svg+xml', size: 1000 }).valid, false);
+  assert.equal(validateProfilePicture({ name: 'large.png', type: 'image/png', size: 5 * 1024 * 1024 + 1 }).valid, false);
 });
