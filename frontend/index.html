@@ -23,6 +23,7 @@
         <p>A shared space for students to discover, exchange and learn from academic resources.</p>
         <div class="intro-points"><span>✦ Curated study materials</span><span>✦ Resources from fellow students</span><span>✦ A smarter way to prepare</span></div>
       </div>
+      <img class="auth-illustration" src="./assets/images/campus-learning.svg" alt="Illustration of students studying together at a desk">
       <div class="intro-footer">Study smarter, together. <span>Made for Nepal's students.</span></div>
     </section>
     <section class="auth-panel">
@@ -37,6 +38,7 @@
         </div>
         <form id="auth-form">
           <div class="field" id="name-field" hidden><label for="auth-name">Full name</label><input id="auth-name" name="name" autocomplete="name" minlength="2" maxlength="100" placeholder="Your name"></div>
+          <div class="field" id="profile-picture-field" hidden><label for="auth-profile-picture">Profile picture *</label><input id="auth-profile-picture" name="profilePicture" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><small class="hint">JPG or PNG, up to 5 MB. Required for student accounts.</small></div>
           <div class="field"><label for="auth-email">Email address</label><input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
           <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
           <div class="field" id="confirm-password-field" hidden><label for="auth-password-confirm">Confirm password</label><input id="auth-password-confirm" type="password" disabled placeholder="Available in a later sprint" aria-disabled="true"><small class="hint">Password confirmation will be added in a later sprint.</small></div>
@@ -67,11 +69,11 @@
           <div id="admin-navigation" class="nav-group" hidden>
             <button class="nav-link" data-view="review"><span aria-hidden="true">✓</span> Materials</button>
             <button class="nav-link" data-view="subjects"><span aria-hidden="true">▦</span> Subjects</button>
-            <button class="nav-link placeholder-control" type="button" aria-disabled="true" title="User management will be implemented in a later sprint">Users</button>
+            <button class="nav-link" data-view="users"><span aria-hidden="true">♙</span> Users</button>
           </div>
         </nav>
         <div class="sidebar-bottom">
-          <button class="profile-mini" id="profile-button" type="button" aria-label="Account profile">
+          <button class="profile-mini" id="profile-button" data-view="profile" type="button" aria-label="Open account profile">
             <span class="avatar" id="user-avatar">S</span>
             <span class="profile-copy"><strong id="user-name">Student</strong><small id="user-role">Student account</small></span>
             <span class="profile-more" id="top-avatar" aria-hidden="true">S</span>
@@ -92,7 +94,7 @@
         <p>Helping students across Nepal learn better through shared academic resources.</p>
       </div>
       <div><strong>Platform</strong><button type="button" data-view="browse">Browse materials</button><button type="button" data-view="upload">Upload resource</button><button type="button" data-view="my-materials">My materials</button></div>
-      <div><strong>Account</strong><button type="button" data-view="dashboard">Account information</button><button type="button" class="footer-placeholder" aria-disabled="true">Community guidelines</button><button type="button" class="footer-placeholder" aria-disabled="true">Help centre</button></div>
+      <div><strong>Account</strong><button type="button" data-view="profile">My profile</button><button type="button" class="footer-placeholder" aria-disabled="true">Community guidelines</button><button type="button" class="footer-placeholder" aria-disabled="true">Help centre</button></div>
       <small>© 2026 StudySwap Nepal · Built for learning</small>
     </footer>
   </div>

@@ -1,0 +1,1176 @@
+{
+  "info": {
+    "name": "StudySwap Nepal — Sprint 5 API Tests",
+    "description": "Postman test collection for the existing StudySwap API and the Sprint 5 profile picture, profile management and admin student-account CRUD endpoints. Use the requests in the listed order. Select local files for file fields before sending.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "studentName",
+      "value": "Postman Student"
+    },
+    {
+      "key": "studentUpdatedName",
+      "value": "Postman Student Updated"
+    },
+    {
+      "key": "studentEmail",
+      "value": "postman.student@example.test"
+    },
+    {
+      "key": "studentPassword",
+      "value": "ChangeThisPassword123!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@studyswapnepal.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "REPLACE_WITH_LOCAL_ADMIN_PASSWORD"
+    },
+    {
+      "key": "subjectName",
+      "value": "Postman Test Subject"
+    },
+    {
+      "key": "updatedSubjectName",
+      "value": "Postman Test Subject Updated"
+    },
+    {
+      "key": "materialTitle",
+      "value": "Postman Test Study Notes"
+    },
+    {
+      "key": "subjectId",
+      "value": ""
+    },
+    {
+      "key": "materialId",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "managedStudentId",
+      "value": ""
+    },
+    {
+      "key": "materialFileUrl",
+      "value": ""
+    },
+    {
+      "key": "studentProfileUrl",
+      "value": ""
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Authentication and Student Profile",
+      "item": [
+        {
+          "name": "API health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register student account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "{{studentName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{studentEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{studentPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "profilePicture",
+                  "value": "",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select a JPG or PNG profile photo (required)."
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('studentId', result.data.user.id);",
+                  "if (result.data && result.data.user.profile_picture_url !== undefined) pm.environment.set('studentProfileUrl', result.data.user.profile_picture_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentEmail}}\",\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('studentId', result.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current user profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "pm.test('Profile includes a picture', function () { pm.expect(result.data.user.profile_picture_url).to.be.a('string'); });",
+                  "pm.environment.set('studentProfileUrl', result.data.user.profile_picture_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update own student profile",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "{{studentUpdatedName}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{studentEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "profilePicture",
+                  "value": "",
+                  "type": "file",
+                  "src": [],
+                  "description": "Optional replacement JPG/PNG profile photo."
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/profile",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "pm.environment.set('studentProfileUrl', result.data.user.profile_picture_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open saved profile picture",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{origin}}{{studentProfileUrl}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Profile image is returned', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('image/'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout student session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Clear the current Student session cookie."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout confirms success', function () { pm.expect(pm.response.json().success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Administrator Login and Subject CRUD",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List subjects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/subjects",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create subject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subjectName\":\"{{subjectName}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/subjects",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.subject.id !== undefined) pm.environment.set('subjectId', result.data.subject.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update subject",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subjectName\":\"{{updatedSubjectName}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/subjects/{{subjectId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Student Material CRUD",
+      "item": [
+        {
+          "name": "Login as student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentEmail}}\",\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('studentId', result.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload student material (PDF/image)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "{{materialTitle}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Sprint 5 Postman upload test",
+                  "type": "text"
+                },
+                {
+                  "key": "subjectId",
+                  "value": "{{subjectId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "semester",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "materialType",
+                  "value": "Lecture notes",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "value": "",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select a PDF up to 10 MB."
+                },
+                {
+                  "key": "image",
+                  "value": "",
+                  "type": "file",
+                  "src": [],
+                  "description": "Optional JPG/PNG up to 5 MB."
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/materials",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.material.id !== undefined) pm.environment.set('materialId', result.data.material.id);",
+                  "pm.environment.set('materialFileUrl', result.data.material.file_url);",
+                  "pm.environment.set('materialFileUrl', result.data.material.file_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List public approved materials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/materials?limit=10",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my materials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/materials/mine?limit=20",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get my material",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/materials/{{materialId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my material (keeps existing files)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "{{materialTitle}} — Updated",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/materials/{{materialId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open uploaded PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{origin}}{{materialFileUrl}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('PDF response has PDF content type', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Administrator Material Review",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List admin materials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/materials?status=Pending",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve test material",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"Approved\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/admin/materials/{{materialId}}/status",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete test material",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/admin/materials/{{materialId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Administrator Student Account CRUD",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List student accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/users?limit=50",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create student account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Managed Postman Student",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "managed.postman@example.test",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "ChangeThisPassword123!",
+                  "type": "text"
+                },
+                {
+                  "key": "profilePicture",
+                  "value": "",
+                  "type": "file",
+                  "src": [],
+                  "description": "Select a JPG or PNG image (required)."
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/users",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 201', function () { pm.response.to.have.status(201); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('managedStudentId', result.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update student account",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Managed Postman Student Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "managed.postman@example.test",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/users/{{managedStudentId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete student account",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/admin/users/{{managedStudentId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 — Optional Administrator Profile Update",
+      "item": [
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update admin details without a profile photo",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "StudySwap Administrator",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/profile",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "pm.test('Admin photo remains optional', function () { pm.expect(result.data.user.role).to.eql('Admin'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 — Clean up test records (run last)",
+      "item": [
+        {
+          "name": "Login as admin for cleanup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin login succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete subject (run after deleting test material)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/subjects/{{subjectId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{studentEmail}}\",\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "if (result.data && result.data.user.id !== undefined) pm.environment.set('studentId', result.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete own student account (run last)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"password\":\"{{studentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/account",
+            "description": "This removes the signed-in student account and their uploaded materials. Run only after the rest of the student tests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

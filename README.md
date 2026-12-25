@@ -44,6 +44,20 @@ The project is developed in sprints. The implementation is kept in one shared fr
 - Strengthened backend ownership and role checks.
 - Added frontend and backend tests.
 
+### Sprint 5 — Profile Pictures, User Management and API Testing
+
+- Added profile pages for students and administrators.
+- Made profile pictures mandatory for new Student registrations and student accounts created by Admin; Admin profile pictures remain optional.
+- Added secure profile photo uploads (JPG/JPEG/PNG, maximum 5 MB) and database-checked image delivery.
+- Added authenticated profile update and student self-service account deletion.
+- Added administrator Student-account CRUD: list, create, update and delete student accounts.
+- Added a dedicated Postman collection and local environment template covering existing APIs and the Sprint 5 workflows.
+- Added custom campus-learning artwork and responsive profile/user-management layouts.
+- Expanded wide-screen content sizing and updated the project folder documentation.
+- Added database migration `002_profile_pictures`; existing migration history is preserved.
+
+**Note:** The Sprint 5 Postman collection is under `postman/`. The campus-portal sprint board is not part of this GitHub repository and must be updated in the campus portal separately.
+
 ## Repository Structure
 
 See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the complete folder layout and the purpose of each folder.
@@ -135,6 +149,16 @@ Examples include `feat(auth): add login validation`, `fix(navigation): update ro
 - [Sprint 2 implementation](SPRINT_2_IMPLEMENTATION.md)
 - [Sprint 3 implementation](SPRINT_3_IMPLEMENTATION.md)
 - [Sprint 4 implementation](SPRINT_4_IMPLEMENTATION.md)
+- [Sprint 5 implementation](SPRINT_5_IMPLEMENTATION.md)
+
+## Application Routes
+
+- Authentication/profile: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/auth/profile`, `/api/auth/account`.
+- Profile photos: `/api/profile-images/:filename`.
+- Subjects: `/api/subjects`.
+- Materials: `/api/materials`, `/api/materials/mine`, `/api/materials/:id`, and file delivery through `/api/files/:filename`.
+- Admin materials: `/api/admin/materials` and `/api/admin/materials/:id/status`.
+- Admin student accounts: `/api/admin/users` and `/api/admin/users/:id`.
 
 ## Important Notes
 

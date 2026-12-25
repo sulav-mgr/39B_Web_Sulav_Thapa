@@ -60,23 +60,34 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
   }
 
   try {
+  const profilePngBytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WZkAAAAASUVORK5CYII=',
+    'base64',
+  );
+  async function registerStudent(name, email, password) {
+    const form = new FormData();
+    form.append('name', name);
+    form.append('email', email);
+    form.append('password', password);
+    form.append('profilePicture', new Blob([profilePngBytes], { type: 'image/png' }), 'profile.png');
+    return request('/api/auth/register', { method: 'POST', body: form });
+  }
+
     const health = await request('/api/health');
     assert.equal(health.response.status, 200);
     assert.equal(health.data.success, true);
 
-    const registration = await request('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Integration Student', email: studentEmail, password: studentPassword }),
-    });
+    const registration = await registerStudent('Integration Student', studentEmail, studentPassword);
     assert.equal(registration.response.status, 201);
     assert.equal(registration.data.data.user.role, 'Student');
+    assert.ok(registration.data.data.user.profile_picture_url);
     const studentCookie = cookieFrom(registration.response);
 
-    const storedStudent = await pool.query('SELECT password_hash, role FROM users WHERE email=$1', [studentEmail]);
+    const storedStudent = await pool.query('SELECT password_hash, role, profile_picture_url FROM users WHERE email=$1', [studentEmail]);
     assert.notEqual(storedStudent.rows[0].password_hash, studentPassword);
     assert.equal(await bcrypt.compare(studentPassword, storedStudent.rows[0].password_hash), true);
     assert.equal(storedStudent.rows[0].role, 'Student');
+    assert.ok(storedStudent.rows[0].profile_picture_url);
 
     const login = await request('/api/auth/login', {
       method: 'POST',
@@ -117,6 +128,76 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.equal(adminLogin.response.status, 200);
     assert.equal(adminLogin.data.data.user.role, 'Admin');
     const adminCookie = cookieFrom(adminLogin.response);
+
+    const currentProfile = await request('/api/auth/me', { cookie: loggedInCookie });
+    assert.equal(currentProfile.response.status, 200);
+    assert.ok(currentProfile.data.data.user.profile_picture_url);
+    const profileImage = await request(currentProfile.data.data.user.profile_picture_url);
+    assert.equal(profileImage.response.status, 200);
+    assert.ok(profileImage.response.headers.get('content-type').includes('image/png'));
+
+    const oldProfileImageUrl = currentProfile.data.data.user.profile_picture_url;
+    const profileUpdateForm = new FormData();
+    profileUpdateForm.append('name', 'Updated Integration Student');
+    profileUpdateForm.append('email', studentEmail);
+    profileUpdateForm.append('profilePicture', new Blob([profilePngBytes], { type: 'image/png' }), 'replacement-profile.png');
+    const profileUpdate = await request('/api/auth/profile', { method: 'PATCH', cookie: loggedInCookie, body: profileUpdateForm });
+    assert.equal(profileUpdate.response.status, 200);
+    assert.equal(profileUpdate.data.data.user.name, 'Updated Integration Student');
+    assert.notEqual(profileUpdate.data.data.user.profile_picture_url, oldProfileImageUrl);
+    const replacedProfileImage = await request(profileUpdate.data.data.user.profile_picture_url);
+    assert.equal(replacedProfileImage.response.status, 200);
+    const oldProfileImage = await request(oldProfileImageUrl);
+    assert.equal(oldProfileImage.response.status, 404);
+
+    const adminProfileForm = new FormData();
+    adminProfileForm.append('name', 'Updated Integration Admin');
+    adminProfileForm.append('email', adminEmail);
+    const adminProfileUpdate = await request('/api/auth/profile', { method: 'PATCH', cookie: adminCookie, body: adminProfileForm });
+    assert.equal(adminProfileUpdate.response.status, 200);
+    assert.equal(adminProfileUpdate.data.data.user.profile_picture_url, null);
+    const blockedAdminSelfDelete = await request('/api/auth/account', {
+      method: 'DELETE', cookie: adminCookie,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: adminPassword }),
+    });
+    assert.equal(blockedAdminSelfDelete.response.status, 403);
+
+    const missingPhotoRegistration = await request('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'No Photo Student', email: 'no-photo-' + suffix + '@example.test', password: studentPassword }),
+    });
+    assert.equal(missingPhotoRegistration.response.status, 400);
+
+    const usersList = await request('/api/admin/users', { cookie: adminCookie });
+    assert.equal(usersList.response.status, 200);
+    assert.ok(usersList.data.data.users.some((item) => String(item.email) === studentEmail));
+    const deniedUsersList = await request('/api/admin/users', { cookie: loggedInCookie });
+    assert.equal(deniedUsersList.response.status, 403);
+
+    const createManagedStudentForm = new FormData();
+    createManagedStudentForm.append('name', 'Managed Student');
+    createManagedStudentForm.append('email', 'managed-' + suffix + '@example.test');
+    createManagedStudentForm.append('password', studentPassword);
+    createManagedStudentForm.append('profilePicture', new Blob([profilePngBytes], { type: 'image/png' }), 'managed-profile.png');
+    const managedStudent = await request('/api/admin/users', { method: 'POST', cookie: adminCookie, body: createManagedStudentForm });
+    assert.equal(managedStudent.response.status, 201);
+    const managedStudentId = managedStudent.data.data.user.id;
+    const managedStudentImage = await request(managedStudent.data.data.user.profile_picture_url);
+    assert.equal(managedStudentImage.response.status, 200);
+
+    const updateManagedStudentForm = new FormData();
+    updateManagedStudentForm.append('name', 'Managed Student Updated');
+    updateManagedStudentForm.append('email', 'managed-' + suffix + '@example.test');
+    const updateManagedStudent = await request('/api/admin/users/' + managedStudentId, { method: 'PATCH', cookie: adminCookie, body: updateManagedStudentForm });
+    assert.equal(updateManagedStudent.response.status, 200);
+    assert.equal(updateManagedStudent.data.data.user.name, 'Managed Student Updated');
+    const deleteManagedStudent = await request('/api/admin/users/' + managedStudentId, { method: 'DELETE', cookie: adminCookie });
+    assert.equal(deleteManagedStudent.response.status, 200);
+    const managedStudentsAfterDelete = await request('/api/admin/users', { cookie: adminCookie });
+    assert.equal(managedStudentsAfterDelete.response.status, 200);
+    assert.equal(managedStudentsAfterDelete.data.data.users.some((item) => String(item.id) === String(managedStudentId)), false);
 
     const adminOwnUploads = await request('/api/materials/mine', { cookie: adminCookie });
     assert.equal(adminOwnUploads.response.status, 403);
@@ -230,10 +311,7 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.equal(noLongerPublic.data.data.materials.length, 0);
 
     const secondStudentEmail = `other-${suffix}@example.test`;
-    const secondStudent = await request('/api/auth/register', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: 'Other Student', email: secondStudentEmail, password: studentPassword }),
-    });
+    const secondStudent = await registerStudent('Other Student', secondStudentEmail, studentPassword);
     assert.equal(secondStudent.response.status, 201);
     const otherCookie = cookieFrom(secondStudent.response);
     const attemptedUpdateForm = new FormData();
@@ -274,6 +352,8 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     const subjectDelete = await request(`/api/subjects/${subjectId}`, { method: 'DELETE', cookie: adminCookie });
     assert.equal(subjectDelete.response.status, 200);
 
+    const selfDelete = await request('/api/auth/account', { method: 'DELETE', cookie: otherCookie, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: studentPassword }) });
+    assert.equal(selfDelete.response.status, 200);
     await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [[studentEmail, adminEmail, secondStudentEmail]]);
     await t.test('test accounts were created with separated Student and Admin roles', () => assert.ok(true));
   } finally {

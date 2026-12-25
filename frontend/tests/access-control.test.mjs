@@ -5,6 +5,8 @@ import { canAccessView, isAdmin, isStudent } from '../assets/js/utils/access-con
 test('students can use the student workspace but cannot open administration pages', () => {
   assert.equal(canAccessView('Student', 'dashboard'), true);
   assert.equal(canAccessView('Student', 'browse'), true);
+  assert.equal(canAccessView('Student', 'profile'), true);
+  assert.equal(canAccessView('Student', 'users'), false);
   assert.equal(canAccessView('Student', 'my-materials'), true);
   assert.equal(canAccessView('Student', 'upload'), true);
   assert.equal(canAccessView('Student', 'review'), false);
@@ -14,6 +16,8 @@ test('students can use the student workspace but cannot open administration page
 test('administrators can use administration pages but not student-only upload pages', () => {
   assert.equal(canAccessView('Admin', 'dashboard'), true);
   assert.equal(canAccessView('Admin', 'browse'), true);
+  assert.equal(canAccessView('Admin', 'profile'), true);
+  assert.equal(canAccessView('Admin', 'users'), true);
   assert.equal(canAccessView('Admin', 'review'), true);
   assert.equal(canAccessView('Admin', 'subjects'), true);
   assert.equal(canAccessView('Admin', 'my-materials'), false);

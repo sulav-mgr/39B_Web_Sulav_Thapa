@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const HttpError = require('../utils/http-error');
 const { validateRegistration, validateLogin } = require('../utils/validation');
 const { COOKIE_NAME } = require('../middleware/auth.middleware');
+const { validateProfilePicture, cleanupProfileFile } = require('./profile.controller');
 
 function createToken(userId) {
   return jwt.sign({}, process.env.JWT_SECRET, {
@@ -22,20 +23,25 @@ function setAuthCookie(res, token) {
 }
 
 async function register(req, res) {
-  const validation = validateRegistration(req.body);
-  if (!validation.valid) throw new HttpError(400, 'Please correct the registration details.', validation.errors);
-  const { name, email, password } = validation.values;
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  const result = await req.app.locals.db.query(
-    `INSERT INTO users (name, email, password_hash, role)
-     VALUES ($1, $2, $3, 'Student')
-     RETURNING id, name, email, role, created_at`,
-    [name, email, passwordHash],
-  );
-  const user = result.rows[0];
-  setAuthCookie(res, createToken(user.id));
-  res.status(201).json({ success: true, message: 'Student account created successfully.', data: { user } });
+  try {
+    const validation = validateRegistration(req.body);
+    if (!validation.valid) throw new HttpError(400, 'Please correct the registration details.', validation.errors);
+    const pictureUrl = await validateProfilePicture(req.file, { required: true });
+    const { name, email, password } = validation.values;
+    const passwordHash = await bcrypt.hash(password, 12);
+    const result = await req.app.locals.db.query(
+      `INSERT INTO users (name, email, password_hash, role, profile_picture_url)
+       VALUES ($1, $2, $3, 'Student', $4)
+       RETURNING id, name, email, role, profile_picture_url, created_at`,
+      [name, email, passwordHash, pictureUrl],
+    );
+    const user = result.rows[0];
+    setAuthCookie(res, createToken(user.id));
+    res.status(201).json({ success: true, message: 'Student account created successfully.', data: { user } });
+  } catch (error) {
+    await cleanupProfileFile(req.file);
+    throw error;
+  }
 }
 
 async function login(req, res) {
@@ -44,7 +50,7 @@ async function login(req, res) {
   const { email, password } = validation.values;
 
   const result = await req.app.locals.db.query(
-    'SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = $1',
+    'SELECT id, name, email, password_hash, role, profile_picture_url, created_at FROM users WHERE email = $1',
     [email],
   );
   const user = result.rows[0];
