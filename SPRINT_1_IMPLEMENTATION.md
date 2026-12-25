@@ -2,7 +2,7 @@
 
 A Student Academic Resource Sharing Platform.
 
-This repository contains **Sprint 1 — Backend Foundation and Core Functionality** only. The frontend and later sprint work are intentionally outside this implementation.
+This document records **Sprint 1 — Backend Foundation and Core Functionality**. Later frontend and integration work is documented in the separate sprint implementation notes at the repository root.
 
 # Sprint 1 — Backend Foundation and Core Functionality
 
@@ -237,13 +237,9 @@ cd backend
 npm install
 ```
 
-Copy `.env.example` to `.env` and update `JWT_SECRET`, `DATABASE_URL` and the administrator values. Generate a long random JWT secret; do not commit `.env`.
+Create a private `backend/.env` file and configure `DATABASE_URL` and `JWT_SECRET` (at least 32 characters). Add `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` before running the administrator seed command. Do not commit `.env`.
 
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
+No environment example file is included in this project. Create `backend/.env` manually and keep it private.
 
 #### 4. Create the database tables
 
@@ -295,64 +291,10 @@ npm run test:integration
 
 The integration suite applies the schema migration and creates/removes temporary student, admin, subject and material records. It exercises registration, login, password hashing, role restrictions, material ownership, PDF/image validation, CRUD, status moderation, public visibility, file access, filtering and subject relationships.
 
-### Project Structure
+### Project Structure\n\nThe consolidated repository layout is documented in the root `PROJECT_STRUCTURE.md`. Sprint 1's backend now resides in the top-level `backend/` directory.\n\n# Important Scope Notes
 
-```text
-StudySwap_Nepal/
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── README.md
-└── backend/
-    ├── .env.example
-    ├── package.json
-    ├── storage/
-    ├── src/
-    │   ├── app.js
-    │   ├── server.js
-    │   ├── config/
-    │   │   ├── constants.js
-    │   │   └── database.js
-    │   ├── controllers/
-    │   │   ├── admin.controller.js
-    │   │   ├── auth.controller.js
-    │   │   ├── materials.controller.js
-    │   │   └── subjects.controller.js
-    │   ├── db/
-    │   │   ├── migrate.js
-    │   │   ├── seed-admin.js
-    │   │   └── migrations/
-    │   │       └── 001_initial_schema.sql
-    │   ├── middleware/
-    │   │   ├── auth.middleware.js
-    │   │   ├── error.middleware.js
-    │   │   └── upload.middleware.js
-    │   ├── routes/
-    │   │   ├── admin.routes.js
-    │   │   ├── auth.routes.js
-    │   │   ├── files.routes.js
-    │   │   ├── materials.routes.js
-    │   │   └── subjects.routes.js
-    │   └── utils/
-    │       ├── async-handler.js
-    │       ├── file-signature.js
-    │       ├── file-storage.js
-    │       ├── http-error.js
-    │       ├── material-query.js
-    │       └── validation.js
-    └── tests/
-        ├── integration/
-        │   └── sprint1.integration.test.js
-        └── unit/
-            ├── file-signature.test.js
-            ├── material-query.test.js
-            └── validation.test.js
-```
-
-# Important Scope Notes
-
-- This repository contains Sprint 1 only. Frontend pages, frontend integration, dashboards and subsequent sprint features have not been started.
+- This document is limited to Sprint 1. Frontend pages, dashboard integration and later sprint features are documented in the Sprint 2, Sprint 3 and Sprint 4 implementation notes.
 - Admin user listing/account deletion is described in the overall proposal, but it is not part of the explicit Sprint 1 implementation checklist used for this delivery; no user-management endpoint has been added.
 - The proposal does not define a fixed semester range or a controlled list of material types. Semester is stored as a positive PostgreSQL `SMALLINT`; material type is validated as a non-empty text value.
 - Local file storage is used for Sprint 1. Production object storage and deployment configuration remain undecided.
-- The feature branch names follow the proposal examples (`feature/authentication`, `feature/material-crud` and `feature/admin-dashboard`). The reference repository's individual commit pages and sprint commit diffs could not be retrieved in this environment, so the commit subjects in this repository are descriptive Sprint 1 messages rather than a claimed exact reproduction of an unverified commit-message convention.
+- New commits follow the class convention `type(scope): short description`, documented in `0.0-Notes/Notes.md`.

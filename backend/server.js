@@ -1,7 +1,7 @@
 require('dotenv').config();
-const pool = require('./config/database');
-const { createApp } = require('./app');
-const { ensureStorageDirectory } = require('./utils/file-storage');
+const pool = require('./src/config/database');
+const { createApp } = require('./src/app');
+const { ensureStorageDirectory } = require('./src/utils/file-storage');
 
 async function startServer() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing. Configure backend/.env.');
