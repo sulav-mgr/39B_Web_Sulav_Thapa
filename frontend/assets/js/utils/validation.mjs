@@ -2,6 +2,21 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PDF_MAX_BYTES = 10 * 1024 * 1024;
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
+/** Validate a required or optional profile photo before uploading it. */
+export function validateProfilePicture(file, { required = false } = {}) {
+  const errors = [];
+  const selected = Boolean(file && Number.isFinite(file.size) && file.size > 0);
+  if (!selected && required) errors.push('Choose a profile picture. JPG or PNG images up to 5 MB are accepted.');
+  if (selected) {
+    if (!/\\.(jpe?g|png)$/i.test(file.name || '') || (file.type && !['image/jpeg', 'image/png'].includes(file.type))) {
+      errors.push('Profile pictures must be JPG, JPEG or PNG images.');
+    }
+    if (file.size > IMAGE_MAX_BYTES) errors.push('Profile pictures must be 5 MB or smaller.');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+
 function utf8Length(value) {
   return new TextEncoder().encode(value).length;
 }
