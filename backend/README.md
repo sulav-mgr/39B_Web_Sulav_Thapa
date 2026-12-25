@@ -31,6 +31,19 @@ npm run dev
 
 The API runs at `http://localhost:5000`. The health endpoint is `GET /api/health`.
 
+## Profile Pictures and Student Accounts
+
+- Student registration requires a JPG/JPEG/PNG `profilePicture` file in multipart form data (maximum 5 MB).
+- Administrator accounts may have no profile picture. Admin profile updates may include a replacement picture but do not require one.
+- Profile pictures are saved in `storage/` and served through `GET /api/profile-images/:filename`, which checks that the file is still referenced by a user record.
+- Authenticated users can update their own profile with `PATCH /api/auth/profile` using `name`, `email`, and an optional `profilePicture` file. Students without a saved picture must upload one.
+- Student users can delete their own account with `DELETE /api/auth/account` and a JSON `password` confirmation. This deletes their uploaded materials as well.
+- Admins can manage Student accounts through `GET/POST /api/admin/users` and `PATCH/DELETE /api/admin/users/:id`. Creation requires a profile picture. Admin accounts are not created or modified through these user-management routes.
+
+## Migration history
+
+`npm run migrate` discovers and applies ordered SQL files under `src/db/migrations/`. Migration `001_initial_schema` creates the original tables. Migration `002_profile_pictures` adds `users.profile_picture_url` without dropping existing account data.
+
 ## Scripts
 
 | Command | Purpose |
