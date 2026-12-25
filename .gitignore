@@ -1,13 +1,16 @@
-# Local environment variables and secrets
+# Local environment files and secrets
 **/.env
 **/.env.*
-!**/.env.example
 
 # Installed dependencies and generated test output
 **/node_modules/
 **/coverage/
 
-# Local operating-system and log files
+# Uploaded files are local data; keep only the storage placeholder
+backend/storage/**
+!backend/storage/.gitkeep
+
+# Operating-system and log files
 .DS_Store
 Thumbs.db
 *.log

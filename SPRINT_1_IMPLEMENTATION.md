@@ -2,7 +2,7 @@
 
 A Student Academic Resource Sharing Platform.
 
-This repository contains **Sprint 1 — Backend Foundation and Core Functionality** only. The frontend and later sprint work are intentionally outside this implementation.
+This document records the Sprint 1 backend foundation and core functionality. The live repository now also includes the frontend and later sprint work; see the root README for the current project overview.
 
 # Sprint 1 — Backend Foundation and Core Functionality
 
@@ -237,13 +237,7 @@ cd backend
 npm install
 ```
 
-Copy `.env.example` to `.env` and update `JWT_SECRET`, `DATABASE_URL` and the administrator values. Generate a long random JWT secret; do not commit `.env`.
-
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
+Create or update `backend/.env` locally with `DATABASE_URL`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and any optional settings required by your environment. This repository intentionally does not include an `.env.example` file. The `.env` file is ignored by Git and must never be committed. Use a JWT secret of at least 32 characters and an administrator password between 12 and 72 UTF-8 bytes.
 
 #### 4. Create the database tables
 
@@ -295,64 +289,14 @@ npm run test:integration
 
 The integration suite applies the schema migration and creates/removes temporary student, admin, subject and material records. It exercises registration, login, password hashing, role restrictions, material ownership, PDF/image validation, CRUD, status moderation, public visibility, file access, filtering and subject relationships.
 
-### Project Structure
+### Current Repository Structure
 
-```text
-StudySwap_Nepal/
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── README.md
-└── backend/
-    ├── .env.example
-    ├── package.json
-    ├── storage/
-    ├── src/
-    │   ├── app.js
-    │   ├── server.js
-    │   ├── config/
-    │   │   ├── constants.js
-    │   │   └── database.js
-    │   ├── controllers/
-    │   │   ├── admin.controller.js
-    │   │   ├── auth.controller.js
-    │   │   ├── materials.controller.js
-    │   │   └── subjects.controller.js
-    │   ├── db/
-    │   │   ├── migrate.js
-    │   │   ├── seed-admin.js
-    │   │   └── migrations/
-    │   │       └── 001_initial_schema.sql
-    │   ├── middleware/
-    │   │   ├── auth.middleware.js
-    │   │   ├── error.middleware.js
-    │   │   └── upload.middleware.js
-    │   ├── routes/
-    │   │   ├── admin.routes.js
-    │   │   ├── auth.routes.js
-    │   │   ├── files.routes.js
-    │   │   ├── materials.routes.js
-    │   │   └── subjects.routes.js
-    │   └── utils/
-    │       ├── async-handler.js
-    │       ├── file-signature.js
-    │       ├── file-storage.js
-    │       ├── http-error.js
-    │       ├── material-query.js
-    │       └── validation.js
-    └── tests/
-        ├── integration/
-        │   └── sprint1.integration.test.js
-        └── unit/
-            ├── file-signature.test.js
-            ├── material-query.test.js
-            └── validation.test.js
-```
+The complete current folder layout is documented in [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md). The Sprint 1 backend files from this document now live directly under `backend/`.
 
 # Important Scope Notes
 
-- This repository contains Sprint 1 only. Frontend pages, frontend integration, dashboards and subsequent sprint features have not been started.
-- Admin user listing/account deletion is described in the overall proposal, but it is not part of the explicit Sprint 1 implementation checklist used for this delivery; no user-management endpoint has been added.
+- This document describes the Sprint 1 backend scope. The current repository also contains the frontend and the work recorded in later sprint documentation.
+- Admin user listing and account deletion are described in the overall proposal, but they are not part of the implemented Sprint 1 checklist; no user-management endpoint is included.
 - The proposal does not define a fixed semester range or a controlled list of material types. Semester is stored as a positive PostgreSQL `SMALLINT`; material type is validated as a non-empty text value.
-- Local file storage is used for Sprint 1. Production object storage and deployment configuration remain undecided.
-- The feature branch names follow the proposal examples (`feature/authentication`, `feature/material-crud` and `feature/admin-dashboard`). The reference repository's individual commit pages and sprint commit diffs could not be retrieved in this environment, so the commit subjects in this repository are descriptive Sprint 1 messages rather than a claimed exact reproduction of an unverified commit-message convention.
+- Local file storage is used by the current implementation. Production object storage and deployment configuration remain separate future considerations.
+- New commits follow the class convention `type(scope): short description`. Existing Git history has been retained rather than rewritten.

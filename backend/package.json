@@ -2,7 +2,7 @@
   "name": "studyswap-nepal-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Sprint 1 backend API for StudySwap Nepal",
+  "description": "StudySwap Nepal backend API",
   "main": "src/server.js",
   "type": "commonjs",
   "engines": {

@@ -30,8 +30,7 @@ The frontend is a responsive browser application connected to the existing Sprin
 ## Project structure
 
 ```text
-Sprint 2/
-└── frontend/
+frontend/
     ├── index.html
     ├── package.json
     ├── README.md
@@ -54,12 +53,12 @@ Sprint 2/
 
 ## Run locally
 
-1. Start PostgreSQL using the Sprint 1 setup.
-2. Configure the existing backend environment file at `Sprint 1/backend/.env`. Keep this local file private and do not commit it.
+1. Start PostgreSQL from the repository root using `docker compose up -d postgres` (or use your configured local PostgreSQL server).
+2. Configure the existing backend environment file at `backend/.env`. Keep this local file private and do not commit it.
 3. In a terminal, start the backend API:
 
    ```powershell
-   cd "Sprint 1/backend"
+   cd "backend"
    npm install
    npm run migrate
    npm run dev
@@ -68,19 +67,19 @@ Sprint 2/
 4. In another terminal, start a static server from the frontend folder:
 
    ```powershell
-   cd "Sprint 2/frontend"
+   cd "frontend"
    python -m http.server 5500
    ```
 
    Alternatively, use VS Code Live Server. The default frontend origin `http://localhost:5500` matches the backend's default CORS origin.
 
-5. Open `http://localhost:5500` in the browser and register a Student account. To use the administration pages, sign in with an Admin account created by the Sprint 1 `npm run seed:admin` command.
+5. Open `http://localhost:5500` in the browser and register a Student account. To use the administration pages, sign in with an Admin account created by running `npm run seed:admin` inside `backend/`.
 
 The API base URL is `http://localhost:5000/api` and is configured in `assets/js/services/api.mjs`. If the API is hosted elsewhere, change that value and set `FRONTEND_ORIGIN` in the backend environment file to the exact frontend origin.
 
 ## Run frontend tests
 
-From `Sprint 2/frontend`:
+From the `frontend/` directory:
 
 ```powershell
 npm test

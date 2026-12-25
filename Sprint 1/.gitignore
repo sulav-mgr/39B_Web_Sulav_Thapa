@@ -1,9 +1,0 @@
-node_modules/
-.env
-.env.*
-!.env.example
-backend/storage/**
-!backend/storage/.gitkeep
-coverage/
-.DS_Store
-npm-debug.log*
