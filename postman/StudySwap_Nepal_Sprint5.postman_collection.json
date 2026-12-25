@@ -250,7 +250,8 @@
                 "exec": [
                   "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
                   "const result = pm.response.json();",
-                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });"
+                  "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
+                  "pm.environment.set('studentProfileUrl', result.data.user.profile_picture_url);"
                 ]
               }
             }
