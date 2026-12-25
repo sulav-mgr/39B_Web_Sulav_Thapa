@@ -1,6 +1,6 @@
-const ADMIN_ONLY_VIEWS = new Set(['review', 'subjects']);
+const ADMIN_ONLY_VIEWS = new Set(['review', 'subjects', 'users']);
 const STUDENT_ONLY_VIEWS = new Set(['my-materials', 'upload', 'edit-material']);
-const SHARED_VIEWS = new Set(['dashboard', 'browse']);
+const SHARED_VIEWS = new Set(['dashboard', 'browse', 'profile']);
 
 /** Check whether the signed-in role may open a frontend view. */
 export function canAccessView(role, view) {
