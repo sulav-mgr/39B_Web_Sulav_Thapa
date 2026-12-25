@@ -9,6 +9,12 @@ function notFound(req, res, next) {
 async function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
 
+  if (req.file) {
+    try { await removeUploadedFiles({ profilePicture: [req.file] }); } catch (cleanupError) {
+      console.error('Could not remove temporary profile picture:', cleanupError.message);
+    }
+  }
+
   if (req.files) {
     try { await removeUploadedFiles(req.files); } catch (cleanupError) {
       console.error('Could not remove temporary upload:', cleanupError.message);
@@ -21,7 +27,7 @@ async function errorHandler(error, req, res, next) {
   if (error instanceof multer.MulterError) {
     statusCode = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     message = error.code === 'LIMIT_FILE_SIZE'
-      ? 'The uploaded file exceeds the 10 MB upload limit.'
+      ? 'The uploaded file exceeds the allowed file size limit (10 MB for PDFs and 5 MB for images).'
       : 'The uploaded files do not match the accepted upload fields or limits.';
   } else if (error.code === '23505') {
     statusCode = 409;
