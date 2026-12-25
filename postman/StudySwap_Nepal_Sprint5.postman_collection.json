@@ -206,7 +206,7 @@
                   "const result = pm.response.json();",
                   "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
                   "pm.test('Profile includes a picture', function () { pm.expect(result.data.user.profile_picture_url).to.be.a('string'); });",
-                  "pm.environment.set('studentProfileUrl', pm.environment.get('origin') + result.data.user.profile_picture_url);"
+                  "pm.environment.set('studentProfileUrl', result.data.user.profile_picture_url);"
                 ]
               }
             }
@@ -272,6 +272,27 @@
                 "exec": [
                   "pm.test('HTTP status is 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Profile image is returned', function () { pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\\\\//); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout student session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Clear the current Student session cookie."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout confirms success', function () { pm.expect(pm.response.json().success).to.eql(true); });"
                 ]
               }
             }
@@ -517,8 +538,8 @@
                   "const result = pm.response.json();",
                   "pm.test('API responds with success=true', function () { pm.expect(result.success).to.eql(true); });",
                   "if (result.data && result.data.material.id !== undefined) pm.environment.set('materialId', result.data.material.id);",
-                  "if (result.data && result.data.material.file_url !== undefined) pm.environment.set('materialFileUrl', result.data.material.file_url);",
-                  "pm.environment.set('materialFileUrl', pm.environment.get('origin') + result.data.material.file_url);"
+                  "pm.environment.set('materialFileUrl', result.data.material.file_url);",
+                  "pm.environment.set('materialFileUrl', result.data.material.file_url);"
                 ]
               }
             }
