@@ -134,7 +134,7 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     assert.ok(currentProfile.data.data.user.profile_picture_url);
     const profileImage = await request(currentProfile.data.data.user.profile_picture_url);
     assert.equal(profileImage.response.status, 200);
-    assert.match(profileImage.response.headers.get('content-type'), /image\\/png/);
+    assert.match(profileImage.response.headers.get('content-type'), .includes('image/png'));
 
     const profileUpdateForm = new FormData();
     profileUpdateForm.append('name', 'Updated Integration Student');
