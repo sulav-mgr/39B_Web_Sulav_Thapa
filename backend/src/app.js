@@ -9,6 +9,7 @@ const subjectRoutes = require('./routes/subjects.routes');
 const materialRoutes = require('./routes/materials.routes');
 const adminRoutes = require('./routes/admin.routes');
 const fileRoutes = require('./routes/files.routes');
+const profileImageRoutes = require('./routes/profile-images.routes');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 
 function createApp({ db = pool } = {}) {
@@ -33,6 +34,7 @@ function createApp({ db = pool } = {}) {
   app.use('/api/materials', materialRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/files', fileRoutes);
+  app.use('/api/profile-images', profileImageRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
