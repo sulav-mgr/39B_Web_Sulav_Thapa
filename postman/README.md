@@ -16,11 +16,11 @@ The collection uses Postman's cookie jar for the `studyswap_token` httpOnly auth
 The collection has file inputs for:
 - Student registration profile picture: required JPG/PNG, max 5 MB.
 - Admin-created student profile picture: required JPG/PNG, max 5 MB.
-- Material PDF: optional when an image is selected; max 10 MB.
-- Material image: optional; JPG/PNG, max 5 MB.
+- Material PDF: select a PDF up to 10 MB for the included **Open uploaded PDF** check.
+- Material image: optional JPG/PNG, max 5 MB.
 - Profile picture replacement: optional for an existing profile.
 
-For each file request, select a local file in the Postman form-data editor before sending it. The exported collection intentionally contains no local computer paths.
+Select local files in the Postman form-data editor before sending. When you are not testing an optional file upload, remove or disable that file row in Postman rather than sending an empty file. For the material workflow, select a PDF in the `file` row; the next request opens its saved PDF URL. The exported collection intentionally contains no local computer paths.
 
 ## Recommended run order
 
