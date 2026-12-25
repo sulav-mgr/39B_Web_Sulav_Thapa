@@ -4,9 +4,10 @@ const path = require('node:path');
 const pool = require('../config/database');
 
 async function runMigrations(database = pool) {
-  const migrationId = '001_initial_schema';
-  const migrationPath = path.join(__dirname, 'migrations', `${migrationId}.sql`);
-  const migrationSql = await fs.readFile(migrationPath, 'utf8');
+  const migrationsDirectory = path.join(__dirname, 'migrations');
+  const filenames = (await fs.readdir(migrationsDirectory))
+    .filter((filename) => filename.endsWith('.sql'))
+    .sort();
   const client = await database.connect();
 
   try {
@@ -17,13 +18,20 @@ async function runMigrations(database = pool) {
         applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    const applied = await client.query('SELECT migration_id FROM schema_migrations WHERE migration_id = $1', [migrationId]);
-    if (applied.rowCount === 0) {
-      await client.query(migrationSql);
+    for (const filename of filenames) {
+      const migrationId = path.basename(filename, '.sql');
+      const applied = await client.query(
+        'SELECT migration_id FROM schema_migrations WHERE migration_id = $1',
+        [migrationId],
+      );
+      if (applied.rowCount > 0) {
+        console.log(`Migration already applied: ${migrationId}`);
+        continue;
+      }
+      const sql = await fs.readFile(path.join(migrationsDirectory, filename), 'utf8');
+      await client.query(sql);
       await client.query('INSERT INTO schema_migrations (migration_id) VALUES ($1)', [migrationId]);
       console.log(`Applied migration: ${migrationId}`);
-    } else {
-      console.log(`Migration already applied: ${migrationId}`);
     }
     await client.query('COMMIT');
   } catch (error) {
