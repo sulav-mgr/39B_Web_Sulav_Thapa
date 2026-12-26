@@ -132,6 +132,8 @@ test('material validation rejects file extensions and MIME types that do not mat
 test('Student registration requires a JPG or PNG profile picture', () => {
   assert.equal(validateProfilePicture(null, { required: true }).valid, false);
   assert.equal(validateProfilePicture({ name: 'avatar.jpg', type: 'image/jpeg', size: 4096 }, { required: true }).valid, true);
+  assert.equal(validateProfilePicture({ name: 'avatar.jpeg', type: 'image/jpeg', size: 4096 }, { required: true }).valid, true);
+  assert.equal(validateProfilePicture({ name: 'AVATAR.JPG', type: 'image/jpeg', size: 4096 }, { required: true }).valid, true);
   assert.equal(validateProfilePicture({ name: 'avatar.png', type: 'image/png', size: 4096 }, { required: true }).valid, true);
 });
 
