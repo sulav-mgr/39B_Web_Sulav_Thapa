@@ -159,6 +159,9 @@ async function serveProfileImage(req, res) {
   const filePath = getStoredFilePath(filename);
   if (!filePath) throw new HttpError(404, 'Profile picture not found.');
   res.set('Cache-Control', 'public, max-age=86400');
+  // The frontend runs on localhost:5500 while the API serves images on localhost:5000.
+  // Explicitly allow the browser to embed these DB-referenced profile images cross-origin.
+  res.set('Cross-Origin-Resource-Policy', 'cross-origin');
   res.set('X-Content-Type-Options', 'nosniff');
   res.type(path.extname(filename).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg');
   res.sendFile(filePath, (error) => {
