@@ -135,6 +135,7 @@ test('Sprint 1 API integration: authentication, roles, subjects, materials and m
     const profileImage = await request(currentProfile.data.data.user.profile_picture_url);
     assert.equal(profileImage.response.status, 200);
     assert.ok(profileImage.response.headers.get('content-type').includes('image/png'));
+    assert.equal(profileImage.response.headers.get('cross-origin-resource-policy'), 'cross-origin');
 
     const oldProfileImageUrl = currentProfile.data.data.user.profile_picture_url;
     const profileUpdateForm = new FormData();
